@@ -1,0 +1,65 @@
+name: test_fork
+
+services:
+  open-webui:
+    deploy:
+      replicas: 0
+  
+  backend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev.backend
+    container_name: openwebui-backend-dev
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./backend:/app                        
+      - ./CHANGELOG.md:/app/open_webui/CHANGELOG.md  
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+      - FRONTEND_BUILD_DIR=""
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - CORS_ALLOW_ORIGIN=http://localhost:3000 
+      - CORS_ALLOW_CREDENTIALS=true
+    depends_on:
+      - ollama
+  
+  frontend-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev.frontend
+    container_name: openwebui-frontend-dev
+    expose:
+      - "5173"
+    volumes:
+      - ./:/app
+      - /app/node_modules
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - NODE_OPTIONS=--max-old-space-size=4096
+    depends_on:
+      - backend-dev
+
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: openwebui-nginx-proxy
+    ports:
+      - "3000:80"  
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend-dev
+      - backend-dev
+
+  ollama:
+    container_name: ollama
+    image: ollama/ollama:latest
+    pull_policy: always
+    restart: unless-stopped
+    tty: true
+    volumes:
+      - ollama:/root/.ollama
+
+volumes:
+  ollama: {}
