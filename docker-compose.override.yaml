@@ -1,5 +1,3 @@
-name: test_fork
-
 services:
   open-webui:
     deploy:
