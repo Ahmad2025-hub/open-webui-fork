@@ -31,3 +31,5 @@ update:
 	$(DOCKER_COMPOSE) up --build -d
 	$(DOCKER_COMPOSE) start
 
+startAndBuildDev:
+	${DOCKER_COMPOSE} up --build frontend-dev backend-dev nginx-proxy ollama    
