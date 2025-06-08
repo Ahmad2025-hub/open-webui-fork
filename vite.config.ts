@@ -24,7 +24,6 @@ export default defineConfig({
 			targets: [
 				{
 					src: 'node_modules/onnxruntime-web/dist/*.jsep.*',
-
 					dest: 'wasm'
 				}
 			]
@@ -39,5 +38,23 @@ export default defineConfig({
 	},
 	worker: {
 		format: 'es'
+	},
+	server: {
+		host: '0.0.0.0',
+		port: 5173,
+		strictPort: true,
+		cors: true,
+		hmr: {
+			port: 5173,   
+			clientPort: 3000,
+			host: 'localhost'
+		},
+		// fallback value for proxy 
+		proxy: {
+			'/api': {
+				target: 'http://backend-dev:8080',
+				changeOrigin: true
+			}
+		}
 	}
 });
