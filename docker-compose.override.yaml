@@ -2,27 +2,28 @@ services:
   open-webui:
     deploy:
       replicas: 0
-  
+
   backend-dev:
     build:
       context: .
       dockerfile: Dockerfile.dev.backend
     container_name: openwebui-backend-dev
     ports:
-      - "8080:8000"
+      - "8080:8080"
     volumes:
       - ./backend:/app                        
       - ./CHANGELOG.md:/app/open_webui/CHANGELOG.md  
-      - ./data:/app/data
+      - ./backend/data:/app/data
     environment:
       - PYTHONUNBUFFERED=1
-      - FRONTEND_BUILD_DIR=""
       - OLLAMA_BASE_URL=http://ollama:11434
-      - CORS_ALLOW_ORIGIN=http://localhost:3000 
-      - CORS_ALLOW_CREDENTIALS=true
+      - CORS_ALLOW_ORIGIN=*
+      - AUTH_DISABLED=true
+      - DEBUG=true
     depends_on:
       - ollama
-  
+    restart: unless-stopped
+
   frontend-dev:
     build:
       context: .
@@ -32,12 +33,14 @@ services:
       - "5173"
     volumes:
       - ./:/app
-      - /app/node_modules
+      - /app/node_modules 
     environment:
       - CHOKIDAR_USEPOLLING=true
       - NODE_OPTIONS=--max-old-space-size=4096
+      - VITE_API_BASE_URL=/api
     depends_on:
       - backend-dev
+    restart: unless-stopped
 
   nginx-proxy:
     image: nginx:alpine
@@ -49,6 +52,7 @@ services:
     depends_on:
       - frontend-dev
       - backend-dev
+    restart: unless-stopped
 
   ollama:
     container_name: ollama
