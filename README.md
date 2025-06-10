@@ -1,34 +1,166 @@
-# Open WebUI 👋
+# Open WebUI Fork👋
 
 ![Open WebUI Demo](./demo.gif)
+> Note: Will be replaced with fork's demo when available
 
 ## Key Features of Open WebUI ⭐
 
-- 🚀 **Effortless Setup**: Install seamlessly using Docker or Kubernetes (kubectl, kustomize or helm) for a hassle-free experience with support for both `:ollama` and `:cuda` tagged images.
+- 🚀 **Effortless Development Setup**: Dockerized environment with separate frontend, backend, and proxy containers for seamless development with hot-reload and auto-restart capabilities.
 
-- 🤝 **Ollama/OpenAI API Integration**: Effortlessly integrate OpenAI-compatible APIs for versatile conversations alongside Ollama models. Customize the OpenAI API URL to link with **LMStudio, GroqCloud, Mistral, OpenRouter, and more**.
+- 🤝 **Flexible AI Backend Integration**: Easily integrate custom AI models, OpenAI-compatible APIs, or local Ollama models. Designed for rapid prototyping and testing of different AI backends.
 
-- 📱 **Responsive Design**: Enjoy a seamless experience across Desktop PC, Laptop, and Mobile devices.
+- 🌐 **Development-Optimized Proxy**: Nginx reverse proxy eliminates CORS issues and provides single-port access to all services, making frontend-backend communication seamless.
 
-- ✒️🔢 **Full Markdown and LaTeX Support**: Elevate your LLM experience with comprehensive Markdown and LaTeX capabilities for enriched interaction.
+- 📱 **Responsive Design**: Modern, mobile-friendly interface that works seamlessly across all devices and screen sizes.
 
-- 🐍 **Native Python Function Calling Tool**: Enhance your LLMs with built-in code editor support in the tools workspace. Bring Your Own Function (BYOF) by simply adding your pure Python functions, enabling seamless integration with LLMs.
+- ✒️🔢 **Full Markdown and LaTeX Support**: Rich text formatting capabilities for enhanced AI interactions with mathematical expressions and code syntax highlighting.
 
-- 📚 **Local RAG Integration**: Dive into the future of chat interactions with groundbreaking Retrieval Augmented Generation (RAG) support. This feature seamlessly integrates document interactions into your chat experience. You can load documents directly into the chat or add files to your document library, effortlessly accessing them using the `#` command before a query.
+- 🐍 **Python Function Integration**: Built-in support for custom Python functions, enabling seamless integration of your own AI logic and processing capabilities.
 
-- 🔍 **Web Search for RAG**: Perform web searches using providers like `SearXNG`, `Google PSE`, `Brave Search`, `serpstack`, `serper`, `Serply`, `DuckDuckGo`, `TavilySearch`, `SearchApi` and `Bing` and inject the results directly into your chat experience.
+- 🔧 **Developer-Friendly Features**: Hot module replacement (HMR), auto-reload backend, comprehensive logging, and easy debugging setup for rapid development cycles.
 
-- 🌐 **Web Browsing Capability**: Seamlessly integrate websites into your chat experience using the `#` command followed by a URL. This feature allows you to incorporate web content directly into your conversations, enhancing the richness and depth of your interactions.
-
-- 🎨 **Image Generation Integration**: Seamlessly incorporate image generation capabilities using options such as AUTOMATIC1111 API or ComfyUI (local), and OpenAI's DALL-E (external), enriching your chat experience with dynamic visual content.
-
-- ⚙️ **Many Models Conversations**: Effortlessly engage with various models simultaneously, harnessing their unique strengths for optimal responses. Enhance your experience by leveraging a diverse set of models in parallel.
-
-- 🧩 **Pipelines, Open WebUI Plugin Support**: Seamlessly integrate custom logic and Python libraries into Open WebUI using [Pipelines Plugin Framework](https://github.com/open-webui/pipelines). Launch your Pipelines instance, set the OpenAI URL to the Pipelines URL, and explore endless possibilities. [Examples](https://github.com/open-webui/pipelines/tree/main/examples) include **Function Calling**, User **Rate Limiting** to control access, **Usage Monitoring** with tools like Langfuse, **Live Translation with LibreTranslate** for multilingual support, **Toxic Message Filtering** and much more.
+- 🛠️ **Production-Ready Architecture**: While optimized for development, the setup scales to production with configurable authentication, security, and deployment options.
 
 Want to learn more about Open WebUI's features? Check out our [Open WebUI documentation](https://docs.openwebui.com/features) for a comprehensive overview!
 
 ## How to Install 🚀
+
+### Prerequisites 📋
+
+**System Requirements:**
+- **RAM**: Minimum 8GB, recommended 16GB+ (for AI models)
+- **Storage**: At least 15-20GB free space
+- **CPU**: Multi-core processor recommended
+
+**Required Software:**
+- **Docker Desktop**: Version 20.10+ - [Download here](https://docs.docker.com/get-docker/)
+- **Docker Compose**: Version 2.0+ (included with Docker Desktop)
+- **Git**: For cloning the repository
+- **Make**: For using Makefile commands 
+  - Usually pre-installed on Linux/Mac
+  - Windows: [GNU Make for Windows](https://gnuwin32.sourceforge.net/packages/make.htm) or [Chocolatey install](https://chocolatey.org/packages/make)
+  - Alternative: [Installation Guide](https://www.gnu.org/software/make/)
+
+**Verify Installation-Versions:**
+```bash
+docker --version
+docker compose version
+git --version
+make --version
+```
+
+### First-Time Setup 🎯
+
+**Complete setup for new users:**
+
+1. **Clone Repository**
+   ```bash
+   # HTTPS
+   git clone https://github.com/yourusername/open-webui-fork.git
+   cd open-webui-fork
+   
+   # OR SSH
+   git clone git@github.com:yourusername/open-webui-fork.git
+   cd open-webui-fork
+   ```
+
+2. **Build and Start All Services**
+   ```bash
+   make startAndBuildDev
+   ```
+
+3. **Download an AI Model** ([see all options](#add-ai-model))
+
+4. **Access Application**
+   - **Main Interface**: http://localhost:3000
+   - **Backend API**: http://localhost:3000/api
+   - **Backend Direct**: http://localhost:8080
+   - **API Documentation**: http://localhost:8080/docs
+
+*For troubleshooting, see [Troubleshooting section](#troubleshooting) below*
+
+### When to Use Each Command
+
+**Available Make Commands:**
+- `make startAndBuildDev` - **Use when:**
+  - First-time setup
+  - After changing Dockerfiles
+  - After updating dependencies (package.json, requirements.txt)
+  - When containers are broken/corrupted
+  
+- `make devUp` - **Use when:**
+  - Daily development (containers already exist)
+  - Restarting after `docker compose down`
+  - Quick restart without rebuilding
+
+### Daily Development Workflow
+
+**Start Services:**
+```bash
+make devUp
+```
+
+**Stop Services:**
+```bash
+docker compose down
+```
+
+**Restart After Code Changes:**
+- Frontend/Backend code changes: **No restart needed** (auto-reload)
+- Docker configuration changes: `make startAndBuildDev` ([see when to use](#when-to-use-each-command))
+
+**View Logs:**
+```bash
+docker compose logs -f
+
+# Watch specific service workflow
+docker compose logs -f backend-dev
+```
+
+### Add AI Model
+
+**Choose one model to get started:**
+
+```bash
+# Option 1: Small (3GB)
+docker exec ollama ollama pull llama3.2:3b
+
+# Option 2: Balanced (7GB)
+docker exec ollama ollama pull mistral:7b
+
+# Option 3: High Quality (12GB)
+docker exec ollama ollama pull llama3.2:11b
+```
+
+**After downloading a model, restart the containers:**
+```bash
+docker compose restart backend-dev ollama
+```
+
+**Check available models:**
+```bash
+docker exec ollama ollama list
+```
+
+*For daily workflow after setup, see [Daily Development Workflow](#daily-development-workflow)*
+
+### Troubleshooting
+
+**Complete Reset/Clean Build:**
+```bash
+docker compose down --remove-orphans
+docker system prune -f
+make startAndBuildDev
+```
+
+*This will completely rebuild everything. For normal usage, see [When to Use Each Command](#when-to-use-each-command)*
+
+**Check Service Status:**
+```bash
+docker compose ps
+
+docker stats
+```
 
 ## License 📜
 
