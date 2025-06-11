@@ -56,11 +56,11 @@ make --version
 1. **Clone Repository**
    ```bash
    # HTTPS
-   git clone https://github.com/yourusername/open-webui-fork.git
+   git clone https://gitlab.dit.htwk-leipzig.de/projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
    cd open-webui-fork
    
    # OR SSH
-   git clone git@github.com:yourusername/open-webui-fork.git
+   git clone git@gitlab.dit.htwk-leipzig.de:projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
    cd open-webui-fork
    ```
 
