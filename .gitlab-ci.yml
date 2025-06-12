@@ -1,20 +1,14 @@
-# Define the only stage in this pipeline
 stages:
   - test
+  - deploy
 
-# Use Python 3.11 image for the job environment
-image: python:3.11
-
-# Install dependencies before running tests
-before_script:
-  - pip install --upgrade pip
-  - pip install pytest
-  # - pip install -r requirements.txt  # Disable because no requirements file exists
-
-# Basic test job definition
 test:
+  image: python:3.11
   stage: test
   script:
+    # Install dependencies before running tests
+    - pip install --upgrade pip
+    - pip install pytest
     - pytest test/test_files/image_gen/test_sample.py --junitxml=report.xml  # Only run test_sample.py and export result to XML
 
   artifacts:
@@ -25,3 +19,22 @@ test:
       - report.xml  # Save the test result file for inspection
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # Trigger job only for merge requests
+
+hello_world_job:
+    stage: test
+    script:
+        - echo "Hello, World!"
+
+    only:
+        refs:
+        - main
+
+deploy_job:
+  stage: deploy
+  only: 
+    - main
+  script:
+    - echo "Deploying to server..."
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
