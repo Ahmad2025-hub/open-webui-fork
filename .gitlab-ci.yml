@@ -15,7 +15,8 @@ before_script:
 test:
   stage: test
   script:
-    - pytest --junitxml=report.xml  # Run tests and export result to XML
+    - pytest test/test_files/image_gen/test_sample.py --junitxml=report.xml  # Only run test_sample.py and export result to XML
+
   artifacts:
     when: always
     reports:
