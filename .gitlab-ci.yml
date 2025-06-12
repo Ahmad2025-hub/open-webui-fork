@@ -8,6 +8,7 @@ image: python:3.10
 # Install dependencies before running tests
 before_script:
   - pip install --upgrade pip
+  - pip install pytest
   # - pip install -r requirements.txt  # Disable because no requirements file exists
 
 # Basic test job definition
