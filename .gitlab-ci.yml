@@ -36,5 +36,7 @@ deploy_job:
   script:
     - echo "Deploying to server..."
     - mkdir -p ~/.ssh
-    - echo -e "Host *\n  IdentityFile $SSH_KEY_PATH\n  StrictHostKeyChecking no" > ~/.ssh/config
+    - echo "$SSH_KEY_PATH" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - echo -e "Host *\n  IdentityFile ~/.ssh/id_rsa\n  StrictHostKeyChecking no" > ~/.ssh/config
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
