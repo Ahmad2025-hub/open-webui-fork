@@ -38,10 +38,11 @@ deploy_job:
     - mkdir -p ~/.ssh
     - echo -e "Host *\n  IdentityFile $SSH_KEY_PATH\n  StrictHostKeyChecking no" > ~/.ssh/config
     - echo "Starte Deployment..."
+    - ssh $SERVER_USER@$SERVER_IP '
     - cd ~/open-webui-fork &&
     - git pull origin main 
     - echo "erstellt Dockerfile (Platzhalter)"
     #- docker compose build &&
     #- docker compose down &&
-    #- docker compose up -d'
+    #- docker compose up -d
     - echo "Deployment erfolgreich abgeschlossen"
