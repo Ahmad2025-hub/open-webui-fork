@@ -40,3 +40,4 @@ deploy_job:
     - chmod 600 ~/.ssh/id_rsa
     - echo -e "Host *\n  IdentityFile ~/.ssh/id_rsa\n  StrictHostKeyChecking no" > ~/.ssh/config
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Aktualisiere Dateien...' && git -C ~/open-webui-fork pull origin main"
