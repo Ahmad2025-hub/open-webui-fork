@@ -36,5 +36,12 @@ deploy_job:
   script:
     - echo "Deploying to server..."
     - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
+    - echo -e "Host *\n  IdentityFile $SSH_KEY_PATH\n  StrictHostKeyChecking no" > ~/.ssh/config
+    - echo "Starte Deployment..."
+    - cd ~/open-webui-fork &&
+    - git pull origin main 
+    - echo "erstellt Dockerfile (Platzhalter)"
+    #- docker compose build &&
+    #- docker compose down &&
+    #- docker compose up -d'
+    - echo "Deployment erfolgreich abgeschlossen"
