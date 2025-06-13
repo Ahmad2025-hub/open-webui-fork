@@ -41,7 +41,7 @@ deploy_job:
     - ssh $SERVER_USER@$SERVER_IP '
     - cd ~/open-webui-fork &&
     - git pull origin main 
-    - echo "erstellt Dockerfile (Platzhalter)"
+    - echo "erstellt Dockerfile (Platzhalter)" '
     #- docker compose build &&
     #- docker compose down &&
     #- docker compose up -d
