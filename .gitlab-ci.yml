@@ -44,9 +44,9 @@ deploy_job:
     - ssh "$SERVER_USER@$SERVER_IP" '
         cd ~/open-webui-fork &&
         echo "Bereinige alte Container..." &&
-        podman-compose down &&
+        docker-compose down &&
         echo "Starte neues Image..." &&
-        podman-compose build &&
-        podman-compose up -d
+        docker-compose build &&
+        docker-compose up -d
       '
     - echo "Depolying to server successfull"
