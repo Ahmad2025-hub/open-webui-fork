@@ -38,5 +38,7 @@ deploy_job:
     - mkdir -p ~/.ssh
     - echo -e "Host *\n  IdentityFile $SSH_KEY_PATH\n  StrictHostKeyChecking no" > ~/.ssh/config
     - echo "Starte Deployment..."
-    - ssh $SERVER_USER@$SERVER_IP 'cd /home/stud/open-webui-fork && git pull origin main && echo "Code aktualisiert"'
+    - ssh $SERVER_USER@$SERVER_IP cd /home/stud/open-webui-fork
+    - ssh $SERVER_USER@$SERVER_IP git -C /home/stud/open-webui-fork pull origin main
+    - ssh $SERVER_USER@$SERVER_IP echo "Code aktualisiert"
     - echo "Deployment erfolgreich abgeschlossen"
