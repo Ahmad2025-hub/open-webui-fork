@@ -41,3 +41,12 @@ deploy_job:
     - echo -e "Host *\n  IdentityFile ~/.ssh/id_rsa\n  StrictHostKeyChecking no" > ~/.ssh/config
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Aktualisiere Dateien...' && git -C ~/open-webui-fork pull origin main"
+    - ssh "$SERVER_USER@$SERVER_IP" '
+        cd ~/open-webui-fork &&
+        echo "Bereinige alte Container..." &&
+        docker compose down &&
+        echo "Starte neues Image..." &&
+        docker compose build &&
+        docker cmopose up -d
+      '
+    - echo "Depolying to server successfull"
