@@ -38,14 +38,5 @@ deploy_job:
     - mkdir -p ~/.ssh
     - echo -e "Host *\n  IdentityFile $SSH_KEY_PATH\n  StrictHostKeyChecking no" > ~/.ssh/config
     - echo "Starte Deployment..."
-    - |
-      ssh $SERVER_USER@$SERVER_IP '
-      cd /home/stud/open-webui-fork &&
-      git pull origin main &&
-      echo "Code aktualisiert" &&
-      echo "Docker-Build (Platzhalter)" 
-      '
-    # docker compose build &&
-    # docker compose down &&
-    # docker compose up -d
+    - ssh $SERVER_USER@$SERVER_IP 'cd /home/stud/open-webui-fork && git pull origin main && echo "Code aktualisiert"'
     - echo "Deployment erfolgreich abgeschlossen"
