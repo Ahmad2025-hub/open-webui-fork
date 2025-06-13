@@ -37,5 +37,4 @@ deploy_job:
     - echo "Deploying to server..."
     - mkdir -p ~/.ssh
     - echo -e "Host *\n  IdentityFile $SSH_KEY_PATH\n  StrictHostKeyChecking no" > ~/.ssh/config
-    - echo "Server_User $SERVER_USER"
-    - echo "SERVER_IP $SERVER_IP"
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
