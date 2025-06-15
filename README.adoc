@@ -1,0 +1,225 @@
+= Open WebUI Fork 👋
+:toc: left
+:toclevels: 3
+:icons: font
+:source-highlighter: highlightjs
+
+image::demo.gif[Open WebUI Demo]
+
+[NOTE]
+Will be replaced with fork's demo when available
+
+== Key Features of Open WebUI ⭐
+
+* 🚀 *Effortless Development Setup*: Dockerized environment with separate frontend, backend, and proxy containers for seamless development with hot-reload and auto-restart capabilities.
+
+* 🤝 *Flexible AI Backend Integration*: Easily integrate custom AI models, OpenAI-compatible APIs, or local Ollama models. Designed for rapid prototyping and testing of different AI backends.
+
+* 🌐 *Development-Optimized Proxy*: Nginx reverse proxy eliminates CORS issues and provides single-port access to all services, making frontend-backend communication seamless.
+
+* 📱 *Responsive Design*: Modern, mobile-friendly interface that works seamlessly across all devices and screen sizes.
+
+* ✒️🔢 *Full Markdown and LaTeX Support*: Rich text formatting capabilities for enhanced AI interactions with mathematical expressions and code syntax highlighting.
+
+* 🐍 *Python Function Integration*: Built-in support for custom Python functions, enabling seamless integration of your own AI logic and processing capabilities.
+
+* 🔧 *Developer-Friendly Features*: Hot module replacement (HMR), auto-reload backend, comprehensive logging, and easy debugging setup for rapid development cycles.
+
+* 🛠️ *Production-Ready Architecture*: While optimized for development, the setup scales to production with configurable authentication, security, and deployment options.
+
+Want to learn more about Open WebUI's features? Check out our https://docs.openwebui.com/features[Open WebUI documentation] for a comprehensive overview!
+
+== How to Install 🚀
+
+=== Prerequisites 📋
+
+*System Requirements:*
+
+* *RAM*: Minimum 8GB, recommended 16GB+ (for AI models)
+* *Storage*: At least 15-20GB free space
+* *CPU*: Multi-core processor recommended
+
+*Required Software:*
+
+* *Docker Desktop*: Version 20.10+ - https://docs.docker.com/get-docker/[Download here]
+* *Docker Compose*: Version 2.0+ (included with Docker Desktop)
+* *Git*: For cloning the repository
+* *Make*: Optional for Linux/macOS users (Windows users can skip this)
+** Usually pre-installed on Linux/Mac
+** Windows: https://gnuwin32.sourceforge.net/packages/make.htm[GNU Make for Windows] or https://chocolatey.org/packages/make[Chocolatey install]
+** Alternative: https://www.gnu.org/software/make/[Installation Guide]
+
+*Verify Installation Versions:*
+
+[source,bash]
+----
+docker --version
+docker compose version
+git --version
+make --version  # Optional
+----
+
+=== First-Time Setup 🎯
+
+*Complete setup for new users:*
+
+. *Clone Repository through HTTPS or SSH*
++
+[source,bash]
+----
+# HTTPS
+git clone https://gitlab.dit.htwk-leipzig.de/projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
+cd open-webui-fork
+
+# OR SSH
+git clone git@gitlab.dit.htwk-leipzig.de:projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
+cd open-webui-fork
+----
+
+. *Build and Start All Services*
++
+--
+*Option A: With `make` (Linux/macOS only)*
+
+[source,bash]
+----
+make startAndBuildDev
+----
+
+*Option B: With Docker Compose (recommended for Windows or if `make` is unavailable)*
+
+[source,bash]
+----
+docker compose up --build frontend-dev backend-dev nginx-proxy ollama
+----
+--
+
+. *Access Application*
++
+* *Main Interface*: http://localhost:3000
+* *Backend Direct*: http://localhost:8080
+* *API Documentation*: http://localhost:8080/docs
+
+. *Download and Configure AI Model* (<<add-ai-model,see all options>>)
++
+* Once the application is running, download one of the available Ollama models (see <<add-ai-model,Add AI Model>>)
+* *Important*: After downloading a model, restart the containers to ensure it appears in the UI:
++
+[source,bash]
+----
+docker compose restart backend-dev ollama
+----
++
+* The model should now be available in the web interface
+
+[NOTE]
+For troubleshooting, see <<troubleshooting,Troubleshooting section>> below
+
+=== When to Use Each Command
+
+*Available Commands:*
+
+* *With `make` (Linux/macOS only):*
+** `make startAndBuildDev` - *Use when:*
+*** First-time setup
+*** After changing Dockerfiles
+*** After updating dependencies (`package.json`, `requirements.txt`)
+*** When containers are broken or corrupted
+  
+** `make devUp` - *Use when:*
+*** Daily development (containers already exist)
+*** Restarting after `docker compose down`
+*** Quick restart without rebuilding
+
+* *With Docker Compose (Windows/Universal):*
+** `docker compose up --build [services]` - Same as `make startAndBuildDev`
+** `docker compose up [services] -d` - Same as `make devUp`
+
+=== Daily Development Workflow
+
+*Start Services:*
+
+==== Option A: With `make` (Linux/macOS only)
+
+[source,bash]
+----
+make devUp
+----
+
+==== Option B: With Docker Compose (Windows/Universal)
+
+[source,bash]
+----
+docker compose up frontend-dev backend-dev nginx-proxy ollama -d
+----
+
+*Stop Services:*
+
+[source,bash]
+----
+docker compose down
+----
+
+*Restart After Code Changes:*
+
+* Frontend/Backend code changes: *No restart needed* (auto-reload)
+* Docker configuration changes: Use rebuild command (`make startAndBuildDev` or `docker compose up --build frontend-dev backend-dev nginx-proxy ollama`)
+
+*View Logs:*
+
+[source,bash]
+----
+docker compose logs -f
+
+# Watch specific service
+docker compose logs -f backend-dev
+----
+
+[[add-ai-model]]
+=== Add AI Model
+
+*Choose one model to get started:*
+
+[source,bash]
+----
+# Option 1: Small (3GB)
+docker exec ollama ollama pull llama3.2:3b
+
+# Option 2: Balanced (7GB)
+docker exec ollama ollama pull mistral:7b
+
+# Option 3: High Quality (12GB)
+docker exec ollama ollama pull llama3.2:11b
+----
+
+*Check available models:*
+
+[source,bash]
+----
+docker exec ollama ollama list
+----
+
+[[troubleshooting]]
+=== Troubleshooting
+
+*Complete Reset/Clean Build:*
+
+[source,bash]
+----
+docker compose down --remove-orphans
+docker system prune -f
+make startAndBuildDev # docker compose up --build frontend-dev backend-dev nginx-proxy ollama for Windows/Universal
+----
+
+*Check Service Status:*
+
+[source,bash]
+----
+docker compose ps
+
+docker stats
+----
+
+== License 📜
+
+This project is licensed under the link:LICENSE[Open WebUI License], a revised BSD-3-Clause license. You receive all the same rights as the classic BSD-3 license: you can use, modify, and distribute the software, including in proprietary and commercial products, with minimal restrictions. The only additional requirement is to preserve the "Open WebUI" branding, as detailed in the LICENSE file. For full terms, see the link:LICENSE[LICENSE] document. 📄
