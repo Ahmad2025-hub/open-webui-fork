@@ -36,24 +36,24 @@ Want to learn more about Open WebUI's features? Check out our [Open WebUI docume
 - **Docker Desktop**: Version 20.10+ - [Download here](https://docs.docker.com/get-docker/)
 - **Docker Compose**: Version 2.0+ (included with Docker Desktop)
 - **Git**: For cloning the repository
-- **Make**: For using Makefile commands 
+- **Make**: Optional for Linux/macOS users (Windows users can skip this)
   - Usually pre-installed on Linux/Mac
   - Windows: [GNU Make for Windows](https://gnuwin32.sourceforge.net/packages/make.htm) or [Chocolatey install](https://chocolatey.org/packages/make)
   - Alternative: [Installation Guide](https://www.gnu.org/software/make/)
 
-**Verify Installation-Versions:**
+**Verify Installation Versions:**
 ```bash
 docker --version
 docker compose version
 git --version
-make --version
+make --version  # Optional
 ```
 
 ### First-Time Setup 🎯
 
 **Complete setup for new users:**
 
-1. **Clone Repository**
+1. **Clone Repository through HTTPS or SSH**
    ```bash
    # HTTPS
    git clone https://gitlab.dit.htwk-leipzig.de/projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
@@ -65,39 +65,64 @@ make --version
    ```
 
 2. **Build and Start All Services**
+
+   #### Option A: With `make` (Linux/macOS only)
    ```bash
    make startAndBuildDev
    ```
 
-3. **Download an AI Model** ([see all options](#add-ai-model))
+   #### Option B: With Docker Compose (recommended for Windows or if `make` is unavailable)
+   ```bash
+   docker compose up --build frontend-dev backend-dev nginx-proxy ollama
+   ```
 
-4. **Access Application**
+3. **Access Application**
    - **Main Interface**: http://localhost:3000
-   - **Backend API**: http://localhost:3000/api
    - **Backend Direct**: http://localhost:8080
    - **API Documentation**: http://localhost:8080/docs
+
+4. **Download and Configure AI Model** ([see all options](#add-ai-model))
+   - Once the application is running, download one of the available Ollama models (see [Add AI Model](#add-ai-model))
+   - **Important**: After downloading a model, restart the containers to ensure it appears in the UI:
+     ```bash
+     docker compose restart backend-dev ollama
+     ```
+   - The model should now be available in the web interface
 
 *For troubleshooting, see [Troubleshooting section](#troubleshooting) below*
 
 ### When to Use Each Command
 
-**Available Make Commands:**
-- `make startAndBuildDev` - **Use when:**
-  - First-time setup
-  - After changing Dockerfiles
-  - After updating dependencies (package.json, requirements.txt)
-  - When containers are broken/corrupted
+**Available Commands:**
+
+- **With `make` (Linux/macOS only):**
+  - `make startAndBuildDev` - **Use when:**
+    - First-time setup
+    - After changing Dockerfiles
+    - After updating dependencies (`package.json`, `requirements.txt`)
+    - When containers are broken or corrupted
   
-- `make devUp` - **Use when:**
-  - Daily development (containers already exist)
-  - Restarting after `docker compose down`
-  - Quick restart without rebuilding
+  - `make devUp` - **Use when:**
+    - Daily development (containers already exist)
+    - Restarting after `docker compose down`
+    - Quick restart without rebuilding
+
+- **With Docker Compose (Windows/Universal):**
+  - `docker compose up --build [services]` - Same as `make startAndBuildDev`
+  - `docker compose up [services] -d` - Same as `make devUp`
 
 ### Daily Development Workflow
 
 **Start Services:**
+
+#### Option A: With `make` (Linux/macOS only)
 ```bash
 make devUp
+```
+
+#### Option B: With Docker Compose (Windows/Universal)
+```bash
+docker compose up frontend-dev backend-dev nginx-proxy ollama -d
 ```
 
 **Stop Services:**
@@ -107,13 +132,13 @@ docker compose down
 
 **Restart After Code Changes:**
 - Frontend/Backend code changes: **No restart needed** (auto-reload)
-- Docker configuration changes: `make startAndBuildDev` ([see when to use](#when-to-use-each-command))
+- Docker configuration changes: Use rebuild command (`make startAndBuildDev` or `docker compose up --build frontend-dev backend-dev nginx-proxy ollama`)
 
 **View Logs:**
 ```bash
 docker compose logs -f
 
-# Watch specific service workflow
+# Watch specific service
 docker compose logs -f backend-dev
 ```
 
@@ -132,17 +157,10 @@ docker exec ollama ollama pull mistral:7b
 docker exec ollama ollama pull llama3.2:11b
 ```
 
-**After downloading a model, restart the containers:**
-```bash
-docker compose restart backend-dev ollama
-```
-
 **Check available models:**
 ```bash
 docker exec ollama ollama list
 ```
-
-*For daily workflow after setup, see [Daily Development Workflow](#daily-development-workflow)*
 
 ### Troubleshooting
 
@@ -150,7 +168,7 @@ docker exec ollama ollama list
 ```bash
 docker compose down --remove-orphans
 docker system prune -f
-make startAndBuildDev
+make startAndBuildDev # docker compose up --build frontend-dev backend-dev nginx-proxy ollama for Windows/Universal
 ```
 
 *This will completely rebuild everything. For normal usage, see [When to Use Each Command](#when-to-use-each-command)*
