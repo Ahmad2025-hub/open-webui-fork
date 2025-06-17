@@ -11,11 +11,11 @@ Will be replaced with fork's demo when available
 
 == Key Features of Open WebUI ⭐
 
-* 🚀 *Effortless Development Setup*: Dockerized environment with separate frontend, backend, and proxy containers for seamless development with hot-reload and auto-restart capabilities.
+* 🚀 *Effortless Development Setup*: Dockerized environment with separate frontend, backend containers for seamless development with hot-reload and auto-restart capabilities.
 
 * 🤝 *Flexible AI Backend Integration*: Easily integrate custom AI models, OpenAI-compatible APIs, or local Ollama models. Designed for rapid prototyping and testing of different AI backends.
 
-* 🌐 *Development-Optimized Proxy*: Nginx reverse proxy eliminates CORS issues and provides single-port access to all services, making frontend-backend communication seamless.
+* 🌐 *Direct Service Communication*: Frontend and backend communicate directly, with CORS properly configured for seamless development workflow.
 
 * 📱 *Responsive Design*: Modern, mobile-friendly interface that works seamlessly across all devices and screen sizes.
 
@@ -90,14 +90,14 @@ make startAndBuildDev
 
 [source,bash]
 ----
-docker compose up --build frontend-dev backend-dev nginx-proxy ollama
+docker compose up --build frontend-dev backend-dev ollama
 ----
 --
 
 . *Access Application*
 +
-* *Main Interface*: http://localhost:3000
-* *Backend Direct*: http://localhost:8080
+* *Frontend Interface*: http://localhost:5173 (development) or http://localhost:3000 (alternative port)
+* *Backend API*: http://localhost:8080
 * *API Documentation*: http://localhost:8080/docs
 
 . *Download and Configure AI Model* (<<add-ai-model,see all options>>)
@@ -132,8 +132,8 @@ For troubleshooting, see <<troubleshooting,Troubleshooting section>> below
 *** Quick restart without rebuilding
 
 * *With Docker Compose (Windows/Universal):*
-** `docker compose up --build [services]` - Same as `make startAndBuildDev`
-** `docker compose up [services] -d` - Same as `make devUp`
+** `docker compose up --build frontend-dev backend-dev ollama` - Same as `make startAndBuildDev`
+** `docker compose up frontend-dev backend-dev ollama -d` - Same as `make devUp`
 
 === Daily Development Workflow
 
@@ -150,7 +150,7 @@ make devUp
 
 [source,bash]
 ----
-docker compose up frontend-dev backend-dev nginx-proxy ollama -d
+docker compose up frontend-dev backend-dev ollama -d
 ----
 
 *Stop Services:*
@@ -163,7 +163,7 @@ docker compose down
 *Restart After Code Changes:*
 
 * Frontend/Backend code changes: *No restart needed* (auto-reload)
-* Docker configuration changes: Use rebuild command (`make startAndBuildDev` or `docker compose up --build frontend-dev backend-dev nginx-proxy ollama`)
+* Docker configuration changes: Use rebuild command (`make startAndBuildDev` or `docker compose up --build frontend-dev backend-dev ollama`)
 
 *View Logs:*
 
@@ -208,7 +208,7 @@ docker exec ollama ollama list
 ----
 docker compose down --remove-orphans
 docker system prune -f
-make startAndBuildDev # docker compose up --build frontend-dev backend-dev nginx-proxy ollama for Windows/Universal
+make startAndBuildDev # docker compose up --build frontend-dev backend-dev ollama for Windows/Universal
 ----
 
 *Check Service Status:*
@@ -222,4 +222,4 @@ docker stats
 
 == License 📜
 
-This project is licensed under the link:LICENSE[Open WebUI License], a revised BSD-3-Clause license. You receive all the same rights as the classic BSD-3 license: you can use, modify, and distribute the software, including in proprietary and commercial products, with minimal restrictions. The only additional requirement is to preserve the "Open WebUI" branding, as detailed in the LICENSE file. For full terms, see the link:LICENSE[LICENSE] document. 📄
+This project is licensed under the link:LICENSE[Open WebUI License], a revised BSD-3-Clause license. You receive all the same rights as the classic BSD-3 license: you can use, modify, and distribute the software, including in proprietary and commercial products, with minimal restrictions. The only additional requirement is to preserve the "Open WebUI" branding, as detailed in the LICENSE file. For full terms, see the link:LICENSE[LICENSE] document.
