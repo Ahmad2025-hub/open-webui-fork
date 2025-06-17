@@ -47,6 +47,9 @@ deploy_job:
         podman-compose -f docker-compose.yaml down &&
         echo "Starte neues Image..." &&
         podman-compose -f docker-compose.yaml build &&
-        podman-compose -f docker-compose.yaml up -d
+        podman-compose -f docker-compose.yaml up -d &&
+        echo "Lösche nicht verwendete Images und Container..." &&
+        podman container prune -f &&
+        podman image prune -f
       '
     - echo "Depolying to server successfull"
