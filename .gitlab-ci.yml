@@ -24,21 +24,21 @@ hello_world_job:
     stage: test
     script:
         - echo "Hello, World!"
-
-    only:
-        refs:
-        - main
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "main"'
 
 deploy_job:
   stage: deploy
-  only: 
-    - 4-open-webui-automatisch-auf-server-deployen
-  script:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "4-open-webui-automatisch-auf-server-deployen"'
+  before_script:
     - echo "Deploying to server..."
     - mkdir -p ~/.ssh
     - echo "$SSH_KEY_PATH" > ~/.ssh/id_rsa
     - chmod 600 ~/.ssh/id_rsa
     - echo -e "Host *\n  IdentityFile ~/.ssh/id_rsa\n  StrictHostKeyChecking no" > ~/.ssh/config
+  script:
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Aktualisiere Dateien...' && git -C ~/open-webui-fork pull origin main"
     - ssh "$SERVER_USER@$SERVER_IP" '
@@ -52,4 +52,4 @@ deploy_job:
         podman container prune -f &&
         podman image prune -f
       '
-    - echo "Depolying to server successfull"
+    - echo "Deploying to server successfull"
