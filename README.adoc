@@ -296,3 +296,4 @@ This project uses ✨ https://playwright.dev/docs/intro[Playwright] ✨ for end-
 == License 📜
 
 This project is licensed under the link:LICENSE[Open WebUI License], a revised BSD-3-Clause license. You receive all the same rights as the classic BSD-3 license: you can use, modify, and distribute the software, including in proprietary and commercial products, with minimal restrictions. The only additional requirement is to preserve the "Open WebUI" branding, as detailed in the LICENSE file. For full terms, see the link:LICENSE[LICENSE] document.
+
