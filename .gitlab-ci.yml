@@ -44,12 +44,12 @@ deploy_job:
     - ssh "$SERVER_USER@$SERVER_IP" '
         cd /opt/open-webui-fork &&
         echo "Bereinige alte Container..." &&
-        podman-compose -f docker-compose.yaml down &&
+        docker compose -f docker-compose.yaml down &&
         echo "Starte neues Image..." &&
-        podman-compose -f docker-compose.yaml build &&
-        podman-compose -f docker-compose.yaml up -d &&
+        docker compose -f docker-compose.yaml build &&
+        docker compose -f docker-compose.yaml up -d &&
         echo "Lösche nicht verwendete Images und Container..." &&
-        podman container prune -f &&
-        podman image prune -f
+        docker container prune -f &&
+        docker image prune -f
       '
     - echo "Deploying to server successfull"
