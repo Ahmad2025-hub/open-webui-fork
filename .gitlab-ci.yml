@@ -1,0 +1,27 @@
+# Define the only stage in this pipeline
+stages:
+  - test
+
+# Use Python 3.11 image for the job environment
+image: python:3.11
+
+# Install dependencies before running tests
+before_script:
+  - pip install --upgrade pip
+  - pip install pytest
+  # - pip install -r requirements.txt  # Disable because no requirements file exists
+
+# Basic test job definition
+test:
+  stage: test
+  script:
+    - pytest test/test_files/image_gen/test_sample.py --junitxml=report.xml  # Only run test_sample.py and export result to XML
+
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml  # Makes test results visible in GitLab UI
+    paths:
+      - report.xml  # Save the test result file for inspection
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # Trigger job only for merge requests
