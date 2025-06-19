@@ -220,6 +220,66 @@ docker compose ps
 docker stats
 ----
 
+== Production Environment Setup
+
+=== Production Build and Deployment
+
+*Complete setup for production deployment:*
+
+. *Clone Repository through HTTPS or SSH*
++
+[source,bash]
+----
+# HTTPS
+git clone https://gitlab.dit.htwk-leipzig.de/projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
+cd open-webui-fork
+
+# OR SSH
+git clone git@gitlab.dit.htwk-leipzig.de:projekt2025-h-hauk-betreuungsintelligenz/open-webui-fork.git
+cd open-webui-fork
+----
+
+. *Build and Start Production Services*
++
+[source,bash]
+----
+docker compose -f docker-compose.yaml up --build
+----
++
+[NOTE]
+This command explicitly uses the base `docker-compose.yaml` file without the development overrides, ensuring production-optimized configuration.
+
+. *Access Production Application*
++
+* *Application Interface*: http://localhost (Port 80)
+
+=== Production Management
+
+*Stop Production Services:*
+
+[source,bash]
+----
+docker compose -f docker-compose.yaml down
+----
+
+*View Production Logs:*
+
+[source,bash]
+----
+docker compose -f docker-compose.yaml logs -f
+
+# Watch specific service
+docker compose -f docker-compose.yaml logs -f open-webui
+docker compose -f docker-compose.yaml logs -f ollama
+----
+
+*Production Service Status:*
+
+[source,bash]
+----
+docker compose -f docker-compose.yaml ps
+----
+
 == License 📜
 
 This project is licensed under the link:LICENSE[Open WebUI License], a revised BSD-3-Clause license. You receive all the same rights as the classic BSD-3 license: you can use, modify, and distribute the software, including in proprietary and commercial products, with minimal restrictions. The only additional requirement is to preserve the "Open WebUI" branding, as detailed in the LICENSE file. For full terms, see the link:LICENSE[LICENSE] document.
