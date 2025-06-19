@@ -46,17 +46,25 @@ deploy_job:
         echo "Bereinige alte Container..." &&
         docker compose down &&
         echo "Starte neue Container..." &&
-        docker compose up -d --build frontend-dev backend-dev ollama &&
-        echo "Warte auf Backend-Healthcheck..." &&
-        for i in {1..30}; do
-          status=$(curl -s http://localhost:8080/health | jq -e ".status == true" > /dev/null && echo "ok" || echo "fail")
-          echo "Backend healthcheck: $status"
-          if [ "$status" = "ok" ]; then break; fi
-          sleep 2
-        done &&
-        if [ "$status" != "ok" ]; then echo "Healthcheck failed" && exit 1; fi &&
-        echo "Lösche nicht verwendete Container/Images..." &&
-        docker container prune -f &&
-        docker image prune -f
+        docker compose -f docker-compose.yaml up -d --build &&
+        echo "Warte auf Healthcheck..." &&
+        BACKEND_CONTAINER=$(docker compose -f docker-compose.yaml ps -q open-webui) &&
+       for i in {1..30}; do
+        status=$(docker inspect --format="{{.State.Health.Status}}" "$BACKEND_CONTAINER" 2>/dev/null || echo "none")
+        echo "Healthcheck-Status: $status"
+        if [ "$status" = "healthy" ]; then
+          echo "Backend ist healthy"
+          break
+        elif [ "$status" = "unhealthy" ]; then
+          echo "Backend ist unhealthy"
+          docker logs "$BACKEND_CONTAINER"
+          exit 1
+        fi
+        sleep 2
+      done &&
+      if [ "$status" != "healthy" ]; then echo "Healthcheck timed out" && exit 1; fi &&
+      echo "Lösche nicht verwendete Container/Images..." &&
+      docker container prune -f &&
+      docker image prune -f
       '
     - echo "Deploying to server successfull"
