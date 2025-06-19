@@ -44,11 +44,18 @@ deploy_job:
     - ssh "$SERVER_USER@$SERVER_IP" '
         cd /opt/open-webui-fork &&
         echo "Bereinige alte Container..." &&
-        docker compose -f docker-compose.yaml down &&
-        echo "Starte neues Image..." &&
-        docker compose -f docker-compose.yaml build &&
-        docker compose -f docker-compose.yaml up -d &&
-        echo "Lösche nicht verwendete Images und Container..." &&
+        docker compose down &&
+        echo "Starte neue Container..." &&
+        docker compose up -d --build frontend-dev backend-dev ollama &&
+        echo "Warte auf Backend-Healthcheck..." &&
+        for i in {1..30}; do
+          status=$(curl -s http://localhost:8080/health | jq -e ".status == true" > /dev/null && echo "ok" || echo "fail")
+          echo "Backend healthcheck: $status"
+          if [ "$status" = "ok" ]; then break; fi
+          sleep 2
+        done &&
+        if [ "$status" != "ok" ]; then echo "Healthcheck failed" && exit 1; fi &&
+        echo "Lösche nicht verwendete Container/Images..." &&
         docker container prune -f &&
         docker image prune -f
       '
