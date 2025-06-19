@@ -10,20 +10,20 @@ echo "Starte neue Container..."
 docker compose -f docker-compose.yaml up -d --build
 
 echo "Warte auf Healthcheck..."
-BACKEND_CONTAINER=$(docker compose -f docker-compose.yaml ps -q open-webui)
+OPENWEBUI_CONTAINER=$(docker compose -f docker-compose.yaml ps -q open-webui)
 
 for i in {1..30}; do
-    status=$(docker inspect --format="{{.State.Health.Status}}" "$BACKEND_CONTAINER" 2>/dev/null || echo "none")
+    status=$(docker inspect --format="{{.State.Health.Status}}" "$OPENWEBUI_CONTAINER" 2>/dev/null || echo "none")
     echo "Healthcheck-Status: $status"
     if [ "$status" = "healthy" ]; then
         echo "Backend ist healthy"
         break
     elif [ "$status" = "unhealthy" ]; then
         echo "Backend ist unhealthy"
-        docker logs "$BACKEND_CONTAINER"
+        docker logs "$OPENWEBUI_CONTAINER"
         exit 1
     fi
-    sleep 2
+    sleep 4
 done
 
 if [ "$status" != "healthy" ]; then
