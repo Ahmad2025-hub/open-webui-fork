@@ -21,11 +21,11 @@ test:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'  # Trigger job only for merge requests
 
 hello_world_job:
-    stage: test
-    script:
-        - echo "Hello, World!"
-    rules:
-        - if: '$CI_COMMIT_BRANCH == "main"'
+  stage: test
+  script:
+      - echo "Hello, World!"
+  rules:
+      - if: '$CI_COMMIT_BRANCH == "main"'
 
 deploy_job:
   stage: deploy
