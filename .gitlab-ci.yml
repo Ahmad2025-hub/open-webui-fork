@@ -33,6 +33,7 @@ deploy_job:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH == "4-open-webui-automatisch-auf-server-deployen"
+    - if: $CI_COMMIT_BRANCH == "8-hotfix-add-changelog-and-update-olama"
   before_script:
     - echo "Deploying to server..."
     - mkdir -p ~/.ssh
@@ -41,9 +42,12 @@ deploy_job:
     - echo -e "Host *\n  IdentityFile ~/.ssh/id_rsa\n  StrictHostKeyChecking no" > ~/.ssh/config
   script:
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
-    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Aktualisiere Dateien...' && git -C /opt/open-webui-fork pull origin main"
+    - echo "Deploying branch: $CI_COMMIT_REF_NAME"
+    - ssh "$SERVER_USER@$SERVER_IP" "cd /opt/open-webui-fork && git fetch origin"
+    - ssh "$SERVER_USER@$SERVER_IP" "cd /opt/open-webui-fork && git checkout $CI_COMMIT_REF_NAME"
+    - ssh "$SERVER_USER@$SERVER_IP" "cd /opt/open-webui-fork && git pull origin $CI_COMMIT_REF_NAME"
     - ssh "$SERVER_USER@$SERVER_IP" "bash /opt/open-webui-fork/deploy.sh"
-    - echo "Deploying to server successfull"
+    - echo "Deploying branch $CI_COMMIT_REF_NAME to server successful"
 
 e2e_tests:
   stage: e2e
