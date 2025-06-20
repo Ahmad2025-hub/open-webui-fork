@@ -4,10 +4,11 @@
 :icons: font
 :source-highlighter: highlightjs
 
-image::demo.gif[Open WebUI Demo]
+== Demo Instance 🎉
 
-[NOTE]
-Will be replaced with fork's demo when available
+link:http://sp23.imn.htwk-leipzig.de[Demo Instance] +
+user: `mctester@schmiednet.de` +
+password: `test`
 
 == Key Features of Open WebUI ⭐
 
