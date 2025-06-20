@@ -10,7 +10,7 @@
 |===
 |Link |Username |Password
 
-|http://sp23.imn.htwk-leipzig.de
+|http://alpha2.schmiednet.de
 |`mctester@schmiednet.de`
 |`test`
 |===
