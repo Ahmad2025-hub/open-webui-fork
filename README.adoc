@@ -6,9 +6,14 @@
 
 == Demo Instance 🎉
 
-link:http://sp23.imn.htwk-leipzig.de[Demo Instance] +
-user: `mctester@schmiednet.de` +
-password: `test`
+[cols="3*"]
+|===
+|Link |Username |Password
+
+|http://sp23.imn.htwk-leipzig.de
+|`mctester@schmiednet.de`
+|`test`
+|===
 
 == Key Features of Open WebUI ⭐
 
