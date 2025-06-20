@@ -280,6 +280,20 @@ docker compose -f docker-compose.yaml logs -f ollama
 docker compose -f docker-compose.yaml ps
 ----
 
+== End-to-End Tests (Playwright) 🧪
+
+This project uses ✨ https://playwright.dev/docs/intro[Playwright] ✨ for end-to-end testing, executed inside a Docker container. The tests are automatically run in GitLab CI on every commit to a merge request.
+
+=== Testing locally
+
+. Install node dependencies:
+* `npm ci`
+. Install browser-binaries:
+* `npx playwright install`
+. Execute tests:
+* `npx playwright test test/example.spec.ts`
+
 == License 📜
 
 This project is licensed under the link:LICENSE[Open WebUI License], a revised BSD-3-Clause license. You receive all the same rights as the classic BSD-3 license: you can use, modify, and distribute the software, including in proprietary and commercial products, with minimal restrictions. The only additional requirement is to preserve the "Open WebUI" branding, as detailed in the LICENSE file. For full terms, see the link:LICENSE[LICENSE] document.
+
