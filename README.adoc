@@ -4,10 +4,16 @@
 :icons: font
 :source-highlighter: highlightjs
 
-image::demo.gif[Open WebUI Demo]
+== Demo Instance 🎉
 
-[NOTE]
-Will be replaced with fork's demo when available
+[cols="3*"]
+|===
+|Link |Username |Password
+
+|http://alpha2.schmiednet.de
+|`mctester@schmiednet.de`
+|`test`
+|===
 
 == Key Features of Open WebUI ⭐
 
