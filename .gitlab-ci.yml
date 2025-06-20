@@ -42,7 +42,6 @@ deploy_job:
     - echo -e "Host *\n  IdentityFile ~/.ssh/id_rsa\n  StrictHostKeyChecking no" > ~/.ssh/config
   script:
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung hat geklappt'"
-    - echo "Deploying branch: $CI_COMMIT_REF_NAME"
     - ssh "$SERVER_USER@$SERVER_IP" "cd /opt/open-webui-fork && git fetch origin"
     - ssh "$SERVER_USER@$SERVER_IP" "cd /opt/open-webui-fork && git checkout $CI_COMMIT_REF_NAME"
     - ssh "$SERVER_USER@$SERVER_IP" "cd /opt/open-webui-fork && git pull origin $CI_COMMIT_REF_NAME"
