@@ -32,7 +32,6 @@ deploy_job:
   stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
-    - if: $CI_COMMIT_BRANCH == "4-open-webui-automatisch-auf-server-deployen"
     - if: $CI_COMMIT_BRANCH == "8-hotfix-add-changelog-and-update-olama"
   before_script:
     - echo "Deploying to server..."
