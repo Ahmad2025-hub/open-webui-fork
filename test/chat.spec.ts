@@ -1,14 +1,27 @@
-//Dieses Code dient als Beispiel Code aber es kann erweitert werden das noch mit dem Masters besprochen 
-
 import { test, expect } from '@playwright/test';
 
-test('Chat-Nachricht kann eingegeben und abgeschickt werden', async ({ page }) => {
-  await page.goto('http://Das wird mit dem Masters erstmal besprochen/');
+test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({ page }) => {
+  
+  await page.goto('http://localhost:5173/');
 
   const input = page.locator('#chat-input');
+  const sendButton = page.locator('#send-message-button');
+  const responseContainer = page.locator('#response-content-container');
+
   await input.click();
-  await input.fill('Hallo');
-  await page.click('#send-message-button');
-  const antwort = page.locator('.chat-assistant').last();
-  await expect(antwort).toContainText(/Hallo|Wie kann ich helfen|Willkommen/i);
+  await input.type('Was ist rechtliche Betreuung?');
+  await sendButton.click();
+  await expect(responseContainer).toContainText(/rechtliche Betreuung/i);
+
+  await input.click();
+  await input.type('Was macht ein rechtlicher Betreuer?');
+  await sendButton.click();
+  await expect(responseContainer).toContainText(/rechtlicher Betreuer/i);
+
+  const antworten = await responseContainer.locator('p').allTextContents();
+  expect(antworten.length).toBeGreaterThanOrEqual(2);
+
+  await expect(responseContainer).toContainText(
+    'Die Antwort wurde automatisch erstellt und stellt keine rechtsverbindliche Beratung dar'
+  );
 });
