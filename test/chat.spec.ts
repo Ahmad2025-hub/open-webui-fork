@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({ page }) => {
-  
-  await page.goto('http://localhost:5173/');
+
+  await page.goto('http://localhost:3000/');
 
   const input = page.locator('#chat-input');
   const sendButton = page.locator('#send-message-button');
