@@ -1,7 +1,26 @@
 stages:
+  - lint
   - e2e
   - test
   - deploy
+
+.base_pre-commit:
+  stage: lint
+  interruptible: true
+  image:
+    name: python:3.11
+  before_script:
+    - pip install pre-commit
+
+pre-commit_trailing-whitespace:
+  extends: .base_pre-commit
+  script:
+    - pre-commit run trailing-whitespace --all-files --show-diff-on-failure
+
+pre-commit_end-of-file-fixer:
+  extends: .base_pre-commit
+  script:
+    - pre-commit run end-of-file-fixer --all-files
 
 test:
   image: python:3.11
@@ -20,13 +39,6 @@ test:
       - report.xml  # Save the test result file for inspection
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Trigger job only for merge requests
-
-hello_world_job:
-  stage: test
-  script:
-      - echo "Hello, World!"
-  rules:
-      - if: $CI_COMMIT_BRANCH == "main"
 
 deploy_job:
   stage: deploy
