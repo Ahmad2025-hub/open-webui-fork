@@ -15,7 +15,7 @@ stages:
 pre-commit_trailing-whitespace:
   extends: .base_pre-commit
   script:
-    - pre-commit run trailing-whitespace --all-files
+    - pre-commit run trailing-whitespace --all-files --show-diff-on-failure
 
 pre-commit_end-of-file-fixer:
   extends: .base_pre-commit
