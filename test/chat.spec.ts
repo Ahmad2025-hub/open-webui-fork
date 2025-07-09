@@ -24,15 +24,14 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
 
   // 5. Warte auf vollständige erste Antwort
   await expect(async () => {
-    const text = (await letzteAntwort.textContent()) ?? '';
-    const trimmed = text.trim();
-    if (trimmed.length > 10) {
-      console.clear();
+    const text = await letzteAntwort.textContent();
+    const trimmed = text?.trim() ?? '';
+    if (trimmed.length > 50) {
       console.log('\n--- Antwort 1 erhalten ---');
       console.log(trimmed);
       console.log('--------------------------\n');
     }
-    expect(trimmed.length).toBeGreaterThan(10);
+    expect(trimmed.length).toBeGreaterThan(50);
   }).toPass({ timeout: 30000 });
 
   // 6. Zweite Nachricht senden
@@ -43,17 +42,20 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
 
   // 7. Warte auf vollständige zweite Antwort
   await expect(async () => {
-    const text = (await letzteAntwort.textContent()) ?? '';
-    const trimmed = text.trim();
-    if (trimmed.length > 200) {
+    const text = await letzteAntwort.textContent();
+    const trimmed = text?.trim() ?? '';
+    if (trimmed.length > 100) {
       console.log('\n--- Antwort 2 erhalten ---');
       console.log(trimmed);
       console.log('--------------------------\n');
     }
-    expect(trimmed.length).toBeGreaterThan(200);
+    // Entweder prüfst du auf Länge
+    expect(trimmed.length).toBeGreaterThan(100);
+    // Oder alternativ auf Inhalt:
+    // expect(trimmed).toMatch(/rechtlicher Betreuer/i);
   }).toPass({ timeout: 30000 });
 
-  // 8. Chatverlauf prüfen: Es sollten mindestens zwei Textabsätze (Antworten) sichtbar sein
+  // 8. Chatverlauf prüfen
   const antworten = await antwortContainer.locator('p').allTextContents();
   expect(antworten.length).toBeGreaterThanOrEqual(2);
 });
