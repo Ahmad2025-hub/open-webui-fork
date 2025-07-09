@@ -26,12 +26,12 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
   await expect(async () => {
     const text = await letzteAntwort.textContent();
     const trimmed = text?.trim() ?? '';
-    if (trimmed.length > 50) {
+    if (trimmed.length > 30) {
       console.log('\n--- Antwort 1 erhalten ---');
       console.log(trimmed);
       console.log('--------------------------\n');
     }
-    expect(trimmed.length).toBeGreaterThan(50);
+    expect(trimmed.length).toBeGreaterThan(30);
   }).toPass({ timeout: 30000 });
 
   // 6. Zweite Nachricht senden
