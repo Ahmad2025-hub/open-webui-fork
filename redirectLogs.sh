@@ -1,5 +1,10 @@
 #! /bin/bash
 
+# create files if they don't exist
+touch ollamaErrLogs.txt
+touch frontendErrLogs.txt
+touch backendErrLogs.txt
+
 # empty the logfiles
 > logs/ollamaErrLogs.txt
 > logs/frontendErrLogs.txt
