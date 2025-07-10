@@ -2,7 +2,7 @@
 
 # create files if they don't exist
 touch errorlogs/ollamaErrLogs.txt
-touch errorlogsfrontendErrLogs.txt
+touch errorlogs/frontendErrLogs.txt
 touch errorlogs/backendErrLogs.txt
 
 # empty the logfiles
