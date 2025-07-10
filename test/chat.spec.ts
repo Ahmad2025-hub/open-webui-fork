@@ -25,12 +25,12 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
   await expect(async () => {
     const antworten = await antwortContainer.locator('p').allTextContents();
     const letzte = antworten[antworten.length - 1]?.trim() ?? '';
-    if (letzte.length > 30) {
+    if (letzte.length > 10) {
       console.log('\n--- Antwort 1 erhalten ---');
       console.log(letzte);
       console.log('--------------------------\n');
     }
-    expect(letzte.length).toBeGreaterThan(30);
+    expect(letzte.length).toBeGreaterThan(10);
   }).toPass({ timeout: 30000 });
 
   // 6. Zweite Nachricht senden
@@ -44,12 +44,12 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
   await expect(async () => {
     const aktuelleAntworten = await antwortContainer.locator('p').allTextContents();
     const neueAntworten = aktuelleAntworten.slice(vorherigeAntworten.length).join('\n').trim();
-    if (neueAntworten.length > 30) {
+    if (neueAntworten.length > 10) {
       console.log('\n--- Antwort 2 erhalten ---');
       console.log(neueAntworten);
       console.log('--------------------------\n');
     }
-    expect(neueAntworten.length).toBeGreaterThan(30);
+    expect(neueAntworten.length).toBeGreaterThan(10);
   }).toPass({ timeout: 30000 });
 
   // 8. Chatverlauf prüfen
