@@ -1,9 +1,9 @@
 #! /bin/bash
 
 # create files if they don't exist
-touch ollamaErrLogs.txt
-touch frontendErrLogs.txt
-touch backendErrLogs.txt
+touch errorlogs/ollamaErrLogs.txt
+touch errorlogsfrontendErrLogs.txt
+touch errorlogs/backendErrLogs.txt
 
 # empty the logfiles
 > errorlogs/ollamaErrLogs.txt
@@ -13,10 +13,10 @@ touch backendErrLogs.txt
 # redirect logs
 docker logs -f ollama 2>&1 1>/dev/null | while IFS= read -r line; do
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
-done >> logs/ollamaErrLogs.txt &
+done >> errorlogs/ollamaErrLogs.txt &
 docker logs -f openwebui-frontend-dev 2>&1 1>/dev/null | while IFS= read -r line; do
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
-done >> logs/frontendErrLogs.txt &
+done >> errorlogs/frontendErrLogs.txt &
 docker logs -f ollama 2>&1 1>/dev/null | while IFS= read -r line; do
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
-done >> logs/backendErrLogs.txt &
+done >> errorlogs/backendErrLogs.txt &
