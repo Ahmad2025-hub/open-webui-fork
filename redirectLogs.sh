@@ -6,9 +6,9 @@ touch frontendErrLogs.txt
 touch backendErrLogs.txt
 
 # empty the logfiles
-> logs/ollamaErrLogs.txt
-> logs/frontendErrLogs.txt
-> logs/backendErrLogs.txt
+> errorlogs/ollamaErrLogs.txt
+> errorlogs/frontendErrLogs.txt
+> errorlogs/backendErrLogs.txt
 
 # redirect logs
 docker logs -f ollama 2>&1 1>/dev/null | while IFS= read -r line; do
