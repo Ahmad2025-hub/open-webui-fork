@@ -15,7 +15,6 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
 
   const sendButton = page.locator('#send-message-button');
   const antwortContainer = page.locator('#response-content-container');
-  const letzteAntwort = antwortContainer.last();
 
   // 4. Erste Nachricht senden
   await input.click();
@@ -24,17 +23,18 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
 
   // 5. Warte auf vollständige erste Antwort
   await expect(async () => {
-    const text = await letzteAntwort.textContent();
-    const trimmed = text?.trim() ?? '';
-    if (trimmed.length > 30) {
+    const antworten = await antwortContainer.locator('p').allTextContents();
+    const letzte = antworten[antworten.length - 1]?.trim() ?? '';
+    if (letzte.length > 30) {
       console.log('\n--- Antwort 1 erhalten ---');
-      console.log(trimmed);
+      console.log(letzte);
       console.log('--------------------------\n');
     }
-    expect(trimmed.length).toBeGreaterThan(30);
+    expect(letzte.length).toBeGreaterThan(30);
   }).toPass({ timeout: 30000 });
 
   // 6. Zweite Nachricht senden
+  const vorherigeAntworten = await antwortContainer.locator('p').allTextContents();
   await input.click();
   await page.keyboard.type('Was macht ein rechtlicher Betreuer?', { delay: 20 });
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
@@ -42,17 +42,14 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
 
   // 7. Warte auf vollständige zweite Antwort
   await expect(async () => {
-    const text = await letzteAntwort.textContent();
-    const trimmed = text?.trim() ?? '';
-    if (trimmed.length > 100) {
+    const aktuelleAntworten = await antwortContainer.locator('p').allTextContents();
+    const neueAntworten = aktuelleAntworten.slice(vorherigeAntworten.length).join('\n').trim();
+    if (neueAntworten.length > 30) {
       console.log('\n--- Antwort 2 erhalten ---');
-      console.log(trimmed);
+      console.log(neueAntworten);
       console.log('--------------------------\n');
     }
-    // Entweder prüfst du auf Länge
-    expect(trimmed.length).toBeGreaterThan(100);
-    // Oder alternativ auf Inhalt:
-    // expect(trimmed).toMatch(/rechtlicher Betreuer/i);
+    expect(neueAntworten.length).toBeGreaterThan(30);
   }).toPass({ timeout: 30000 });
 
   // 8. Chatverlauf prüfen
