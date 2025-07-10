@@ -38,3 +38,4 @@ startAndBuildDev:
 devUp:
 	${DOCKER_COMPOSE} up frontend-dev backend-dev ollama -d
 	@./redirectLogs.sh &
+	
