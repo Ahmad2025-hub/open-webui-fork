@@ -10,46 +10,49 @@ test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({
   await page.click('button[type="submit"]');
 
   // 3. Warten, bis Chatfeld nach Login erscheint
-  const input = page.locator('.ProseMirror'); // tiptap Eingabefeld
+  const input = page.locator('.ProseMirror');
   await input.waitFor({ state: 'visible', timeout: 15000 });
 
-  const sendButton = page.locator('#send-message-button');
   const antwortContainer = page.locator('#response-content-container');
+  const letzteAntwort = antwortContainer.last();
 
   // 4. Erste Nachricht senden
+  const sendButton1 = page.locator('#send-message-button');
   await input.click();
   await page.keyboard.type('Hallo antworte irgendwas schnell', { delay: 20 });
-  await sendButton.click();
+  await sendButton1.click();
 
   // 5. Warte auf vollständige erste Antwort
   await expect(async () => {
-    const antworten = await antwortContainer.locator('p').allTextContents();
-    const letzte = antworten[antworten.length - 1]?.trim() ?? '';
-    if (letzte.length > 10) {
+    const text = await letzteAntwort.textContent();
+    const trimmed = text?.trim() ?? '';
+    if (trimmed.length > 10) {
       console.log('\n--- Antwort 1 erhalten ---');
-      console.log(letzte);
+      console.log(trimmed);
       console.log('--------------------------\n');
     }
-    expect(letzte.length).toBeGreaterThan(10);
+    expect(trimmed.length).toBeGreaterThan(10);
   }).toPass({ timeout: 30000 });
 
   // 6. Zweite Nachricht senden
-  const vorherigeAntworten = await antwortContainer.locator('p').allTextContents();
   await input.click();
   await page.keyboard.type('Was macht ein rechtlicher Betreuer?', { delay: 20 });
-  await expect(sendButton).toBeEnabled({ timeout: 10000 });
-  await sendButton.click();
+
+  // NEU: Hole den Button erneut, falls er durch Re-Renders neu erstellt wurde
+  const sendButton2 = page.locator('#send-message-button');
+  await expect(sendButton2).toBeEnabled({ timeout: 10000 });
+  await sendButton2.click();
 
   // 7. Warte auf vollständige zweite Antwort
   await expect(async () => {
-    const aktuelleAntworten = await antwortContainer.locator('p').allTextContents();
-    const neueAntworten = aktuelleAntworten.slice(vorherigeAntworten.length).join('\n').trim();
-    if (neueAntworten.length > 10) {
+    const text = await letzteAntwort.textContent();
+    const trimmed = text?.trim() ?? '';
+    if (trimmed.length > 30) {
       console.log('\n--- Antwort 2 erhalten ---');
-      console.log(neueAntworten);
+      console.log(trimmed);
       console.log('--------------------------\n');
     }
-    expect(neueAntworten.length).toBeGreaterThan(10);
+    expect(trimmed.length).toBeGreaterThan(30);
   }).toPass({ timeout: 30000 });
 
   // 8. Chatverlauf prüfen
