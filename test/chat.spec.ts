@@ -31,4 +31,12 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }) => {
     expect(trimmed.length).toBeGreaterThan(10);
   }).toPass({ timeout: 30000 });
 
+    await input.click();
+  await page.keyboard.type('Schreibe einen Wort', { delay: 20 });
+
+  const sendButton2 = page.locator('#send-message-button');
+  await expect(sendButton2).toBeEnabled({ timeout: 10000 });
+  await sendButton2.click();
+
+
 });
