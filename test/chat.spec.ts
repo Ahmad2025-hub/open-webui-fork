@@ -58,6 +58,4 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
     expect(trimmed.length).toBeGreaterThan(10);
   }).toPass({ timeout: 30000 });
 
-  // 8. Screenshot am Ende
-  await page.screenshot({ path: 'chatverlauf-nachrichten.png', fullPage: true });
 });
