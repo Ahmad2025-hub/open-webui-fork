@@ -10,5 +10,10 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }) => {
   const input = page.locator('.ProseMirror');
   await input.waitFor({ state: 'visible', timeout: 15000 });
 
+  await input.click();
+  await page.keyboard.type('Hallo, kannst du mir kurz antworten?', { delay: 20 });
 
+  const sendButton = page.locator('#send-message-button');
+  await expect(sendButton).toBeEnabled({ timeout: 10000 });
+  await sendButton.click();
 });
