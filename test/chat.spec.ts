@@ -16,4 +16,19 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }) => {
   const sendButton = page.locator('#send-message-button');
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
+
+    const antwortContainer = page.locator('#response-content-container');
+  const letzteAntwort = antwortContainer.last();
+
+  await expect(async () => {
+    const text = await letzteAntwort.textContent();
+    const trimmed = text?.trim() ?? '';
+    if (trimmed.length > 10) {
+      console.log('\n--- Antwort erhalten ---');
+      console.log(trimmed);
+      console.log('------------------------\n');
+    }
+    expect(trimmed.length).toBeGreaterThan(10);
+  }).toPass({ timeout: 30000 });
+
 });
