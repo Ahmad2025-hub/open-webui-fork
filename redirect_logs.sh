@@ -7,11 +7,11 @@
 
 # redirect logs
 docker logs -f ollama 2>&1 1>/dev/null | while IFS= read -r line; do
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
-done >> errorlogs/ollamaErrLogs.txt &
+  printf "[%s] %s\n" "$(date '+%Y-%m-%d %H:%M:%S')" "$line" >> errorlogs/ollamaErrLogs.txt
+done &
 docker logs -f openwebui-frontend-dev 2>&1 1>/dev/null | while IFS= read -r line; do
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
-done >> errorlogs/frontendErrLogs.txt &
+  printf "[%s] %s\n" "$(date '+%Y-%m-%d %H:%M:%S')" "$line" >> errorlogs/frontendErrLogs.txt
+done &
 docker logs -f openwebui-backend-dev 2>&1 1>/dev/null | while IFS= read -r line; do
-  echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
-done >> errorlogs/backendErrLogs.txt &
+  printf "[%s] %s\n" "$(date '+%Y-%m-%d %H:%M:%S')" "$line" >> errorlogs/backendErrLogs.txt
+done &
