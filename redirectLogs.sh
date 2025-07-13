@@ -12,6 +12,6 @@ done >> errorlogs/ollamaErrLogs.txt &
 docker logs -f openwebui-frontend-dev 2>&1 1>/dev/null | while IFS= read -r line; do
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
 done >> errorlogs/frontendErrLogs.txt &
-docker logs -f ollama 2>&1 1>/dev/null | while IFS= read -r line; do
+docker logs -f openwebui-backend-dev 2>&1 1>/dev/null | while IFS= read -r line; do
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $line"
 done >> errorlogs/backendErrLogs.txt &
