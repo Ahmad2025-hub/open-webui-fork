@@ -1,21 +1,21 @@
 import { test, expect, Page, Locator } from '@playwright/test';
 
-test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) => {
-  test.setTimeout(180000); // Gesamter Test: max. 3 Minuten
+test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
+  test.setTimeout(180000); // Total test duration: max. 3 minutes
 
-  // 1. Seite öffnen
+  // 1. Open the app
   await page.goto('http://localhost:5173');
 
-  // 2. Login
+  // 2. Perform login
   await page.fill('input[type="email"]', 'mamo@gmail.com');
   await page.fill('input[type="password"]', 'test@Ad');
   await page.click('button[type="submit"]');
 
-  // 3. Editor sichtbar abwarten
+  // 3. Wait for the chat input field to become visible
   const inputField = page.locator('.ProseMirror');
   await inputField.waitFor({ state: 'visible', timeout: 15000 });
 
-  // 4. Erste Nachricht senden
+  // 4. Send first message
   await inputField.click();
   await page.keyboard.type('Wo liegt Leipzig?.', { delay: 20 });
 
@@ -23,35 +23,35 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
 
-  // 5. Erste Antwort prüfen
+  // 5. Check first response
   const responses = page.locator('#response-content-container p');
   await expect(async () => {
     const count = await responses.count();
     const firstText = await responses.nth(0).textContent();
     const trimmedFirst = firstText?.trim() ?? '';
-    console.log('\n--- Antwort 1 erhalten ---');
+    console.log('\n--- First response received ---');
     console.log(trimmedFirst);
-    console.log('--------------------------\n');
+    console.log('-------------------------------\n');
     expect(count).toBeGreaterThanOrEqual(1);
     expect(trimmedFirst.length).toBeGreaterThan(10);
   }).toPass({ timeout: 90000 });
 
-  // 6. Zweite Nachricht senden
+  // 6. Send second message
   const responseCountBefore = await responses.count();
   await inputField.click();
   await page.keyboard.type('Mein Name ist Ahmad und deine Name?', { delay: 20 });
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
-  console.log('Zweite Nachricht gesendet');
+  console.log('Second message sent');
 
-  // 7. Auf neue Antwort warten (neues p-Element)
+  // 7. Wait for new response (new <p> element)
   await expect(async () => {
     const updatedResponses = page.locator('#response-content-container p');
     let newResponse = '';
     let found = false;
     const start = Date.now();
 
-    while (Date.now() - start < 120000) { // max. 2 Minuten
+    while (Date.now() - start < 120000) { // max. 2 minutes
       const count = await updatedResponses.count();
       if (count > responseCountBefore) {
         newResponse = (await updatedResponses.nth(count - 1).textContent())?.trim() ?? '';
@@ -65,10 +65,10 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
 
     if (!found) {
       await page.screenshot({ path: 'response-missing.png', fullPage: true });
-      throw new Error('Neue Antwort kam nicht oder war zu kurz');
+      throw new Error('New response did not appear or was too short');
     }
 
-    console.log('\n--- Neue Antwort erhalten ---');
+    console.log('\n--- New response received ---');
     console.log(newResponse);
     console.log('-----------------------------\n');
   }).toPass({ timeout: 140000 });
