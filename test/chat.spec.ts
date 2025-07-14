@@ -12,11 +12,11 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
   await page.click('button[type="submit"]');
 
   // 3. Editor sichtbar abwarten
-  const input = page.locator('.ProseMirror');
-  await input.waitFor({ state: 'visible', timeout: 15000 });
+  const inputField = page.locator('.ProseMirror');
+  await inputField.waitFor({ state: 'visible', timeout: 15000 });
 
   // 4. Erste Nachricht senden
-  await input.click();
+  await inputField.click();
   await page.keyboard.type('Wo liegt Leipzig?.', { delay: 20 });
 
   const sendButton = page.locator('#send-message-button');
@@ -24,21 +24,21 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
   await sendButton.click();
 
   // 5. Erste Antwort prüfen
-  const antworten = page.locator('#response-content-container p');
+  const responses = page.locator('#response-content-container p');
   await expect(async () => {
-    const count = await antworten.count();
-    const text1 = await antworten.nth(0).textContent();
-    const trimmed1 = text1?.trim() ?? '';
+    const count = await responses.count();
+    const firstText = await responses.nth(0).textContent();
+    const trimmedFirst = firstText?.trim() ?? '';
     console.log('\n--- Antwort 1 erhalten ---');
-    console.log(trimmed1);
+    console.log(trimmedFirst);
     console.log('--------------------------\n');
     expect(count).toBeGreaterThanOrEqual(1);
-    expect(trimmed1.length).toBeGreaterThan(10);
+    expect(trimmedFirst.length).toBeGreaterThan(10);
   }).toPass({ timeout: 90000 });
 
   // 6. Zweite Nachricht senden
-  const antwortenVorher = await antworten.count();
-  await input.click();
+  const responseCountBefore = await responses.count();
+  await inputField.click();
   await page.keyboard.type('Mein Name ist Ahmad und deine Name?', { delay: 20 });
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
@@ -46,30 +46,30 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
 
   // 7. Auf neue Antwort warten (neues p-Element)
   await expect(async () => {
-    const antwortenNeu = page.locator('#response-content-container p');
-    let neueAntwort = '';
-    let gefunden = false;
+    const updatedResponses = page.locator('#response-content-container p');
+    let newResponse = '';
+    let found = false;
     const start = Date.now();
 
     while (Date.now() - start < 120000) { // max. 2 Minuten
-      const count = await antwortenNeu.count();
-      if (count > antwortenVorher) {
-        neueAntwort = (await antwortenNeu.nth(count - 1).textContent())?.trim() ?? '';
-        if (neueAntwort.length > 10) {
-          gefunden = true;
+      const count = await updatedResponses.count();
+      if (count > responseCountBefore) {
+        newResponse = (await updatedResponses.nth(count - 1).textContent())?.trim() ?? '';
+        if (newResponse.length > 10) {
+          found = true;
           break;
         }
       }
       await page.waitForTimeout(500);
     }
 
-    if (!gefunden) {
-      await page.screenshot({ path: 'antwort-fehlt.png', fullPage: true });
+    if (!found) {
+      await page.screenshot({ path: 'response-missing.png', fullPage: true });
       throw new Error('Neue Antwort kam nicht oder war zu kurz');
     }
 
     console.log('\n--- Neue Antwort erhalten ---');
-    console.log(neueAntwort);
+    console.log(newResponse);
     console.log('-----------------------------\n');
   }).toPass({ timeout: 140000 });
 });
