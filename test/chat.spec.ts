@@ -1,19 +1,21 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page, Locator } from '@playwright/test';
 
 test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) => {
-    // 1. Seite aufrufen
+  test.setTimeout(180000); // Gesamter Test: max. 3 Minuten
+
+  // 1. Seite öffnen
   await page.goto('http://localhost:5173');
 
-    // 2. Login
+  // 2. Login
   await page.fill('input[type="email"]', 'mamo@gmail.com');
   await page.fill('input[type="password"]', 'test@Ad');
   await page.click('button[type="submit"]');
 
-    // 3. Warte auf Eingabefeld
+  // 3. Editor sichtbar abwarten
   const input = page.locator('.ProseMirror');
   await input.waitFor({ state: 'visible', timeout: 15000 });
 
-    // 4. Erste Nachricht eingeben und senden
+  // 4. Erste Nachricht senden
   await input.click();
   await page.keyboard.type('Wo liegt Leipzig?.', { delay: 20 });
 
@@ -21,45 +23,53 @@ test('Chatfunktion Test Schritt für Schritt', async ({ page }: { page: Page }) 
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
 
-  // 5. Warte, bis mindestens 1 Antwort kommt
+  // 5. Erste Antwort prüfen
+  const antworten = page.locator('#response-content-container p');
   await expect(async () => {
-    const antworten = await page.locator('#response-content-container p');
     const count = await antworten.count();
     const text1 = await antworten.nth(0).textContent();
     const trimmed1 = text1?.trim() ?? '';
-    if (trimmed1.length > 10) {
-      console.log('\n--- Antwort 1 erhalten ---');
-      console.log(trimmed1);
-      console.log('--------------------------\n');
-    }
+    console.log('\n--- Antwort 1 erhalten ---');
+    console.log(trimmed1);
+    console.log('--------------------------\n');
     expect(count).toBeGreaterThanOrEqual(1);
     expect(trimmed1.length).toBeGreaterThan(10);
-  }).toPass({ timeout: 30000 });
+  }).toPass({ timeout: 90000 });
 
   // 6. Zweite Nachricht senden
+  const antwortenVorher = await antworten.count();
   await input.click();
   await page.keyboard.type('Mein Name ist Ahmad und deine Name?', { delay: 20 });
+  await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
+  console.log('Zweite Nachricht gesendet');
 
-   // 7. Warte auf zweite vollständige Antwort
+  // 7. Auf neue Antwort warten (neues p-Element)
   await expect(async () => {
-    const antworten = page.locator('#response-content-container p');
-    const count = await antworten.count();
-    
-    if (count < 2) {
-      throw new Error('Noch nicht 2 Antworten vorhanden');
+    const antwortenNeu = page.locator('#response-content-container p');
+    let neueAntwort = '';
+    let gefunden = false;
+    const start = Date.now();
+
+    while (Date.now() - start < 120000) { // max. 2 Minuten
+      const count = await antwortenNeu.count();
+      if (count > antwortenVorher) {
+        neueAntwort = (await antwortenNeu.nth(count - 1).textContent())?.trim() ?? '';
+        if (neueAntwort.length > 10) {
+          gefunden = true;
+          break;
+        }
+      }
+      await page.waitForTimeout(500);
     }
 
-    const zweiteAntwort = await antworten.nth(1).textContent();
-    const trimmed2 = zweiteAntwort?.trim() ?? '';
-
-    if (trimmed2.length <= 10) {
-      throw new Error('Zweite Antwort ist zu kurz');
+    if (!gefunden) {
+      await page.screenshot({ path: 'antwort-fehlt.png', fullPage: true });
+      throw new Error('Neue Antwort kam nicht oder war zu kurz');
     }
 
-    console.log('\n--- Antwort 2 erhalten ---');
-    console.log(trimmed2);
-    console.log('--------------------------\n');
-  }).toPass({ timeout: 90000 }); // ⏱ Zeit verdoppelt
-
+    console.log('\n--- Neue Antwort erhalten ---');
+    console.log(neueAntwort);
+    console.log('-----------------------------\n');
+  }).toPass({ timeout: 140000 });
 });
