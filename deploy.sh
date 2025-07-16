@@ -61,7 +61,7 @@ fi
 echo "Deployment erfolgreich"
 
 echo "Starte Logging-Skript..."
-/redirect_logs.sh &
+./redirect_logs.sh main &
 
 echo "Lösche nicht verwendete Container/Images..."
 $dockerbin container prune -f || true
