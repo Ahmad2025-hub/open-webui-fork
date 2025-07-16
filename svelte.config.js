@@ -15,7 +15,12 @@ const config = {
 		adapter: adapter({
 			pages: 'build',
 			assets: 'build',
-			fallback: 'index.html'
+			fallback: 'index.html',
+			paths: {
+				base: process.env.PUBLIC_BASE_PATH || '',
+				assets: process.env.PUBLIC_BASE_PATH || '',
+				relative: false
+			}
 		}),
 		// poll for new version name every 60 seconds (to trigger reload mechanic in +layout.svelte)
 		version: {
@@ -27,8 +32,9 @@ const config = {
 					// or current timestamp
 					try {
 						return (
-							JSON.parse(fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
-								?.version || Date.now().toString()
+							JSON.parse(
+								fs.readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+							)?.version || Date.now().toString()
 						);
 					} catch {
 						return Date.now().toString();

@@ -19,7 +19,7 @@ services:
     depends_on:
       - ollama
     ports:
-      - "80:8080"
+      - "8080:8080"
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
     restart: unless-stopped
@@ -28,7 +28,15 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    networks:
+      - haukinet
 
 volumes:
   ollama: {}
   open-webui: {}
+
+networks:
+    haukinet:
+        name: haukinet
+        driver: bridge
+        external: true
