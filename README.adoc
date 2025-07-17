@@ -257,7 +257,7 @@ This command explicitly uses the base `docker-compose.yaml` file without the dev
 
 . *Access Production Application*
 +
-* *Application Interface*: http://localhost (Port 80)
+* *Application Interface*: http://localhost (Port 8080)
 
 === Production Management
 

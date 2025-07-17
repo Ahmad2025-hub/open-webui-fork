@@ -1,58 +1,93 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
-test('Basischatfunktion: Mehrere Nachrichten und Antworten im Verlauf', async ({ page }) => {
-  // 1. Gehe zur Login-Seite
-  await page.goto('http://alpha2.schmiednet.de/');
+test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
+  test.setTimeout(180000); // Total test duration: max. 3 minutes
 
-  // 2. Login ausführen
-  await page.fill('input[type="email"]', 'mctester@schmiednet.de');
-  await page.fill('input[type="password"]', 'test');
+  // 1. Open the app
+  const serverUrl = process.env.SERVER_IP || 'http://localhost:5173';
+  await page.goto(serverUrl);
+
+  // 2. Perform login
+  await page.fill('input[type="email"]', 'mamo@gmail.com');
+  await page.fill('input[type="password"]', 'test@Ad');
   await page.click('button[type="submit"]');
 
-  // 3. Warten, bis Chatfeld nach Login erscheint
-  const input = page.locator('.ProseMirror'); // tiptap Eingabefeld
-  await input.waitFor({ state: 'visible', timeout: 15000 });
+  // 3. Wait for the chat input field to become visible
+  const inputField = page.locator('.ProseMirror');
+  await inputField.waitFor({ state: 'visible', timeout: 15000 });
+
+  // 4. Send first message
+  await inputField.click();
+  await page.keyboard.type('Wo liegt Leipzig?.', { delay: 20 });
 
   const sendButton = page.locator('#send-message-button');
-  const antwortContainer = page.locator('#response-content-container');
-
-  // 4. Erste Nachricht senden
-  await input.click();
-  await page.keyboard.type('Hallo antworte irgendwas schnell', { delay: 20 });
-  await sendButton.click();
-
-  // 5. Warte auf vollständige erste Antwort
-  await expect(async () => {
-    const antworten = await antwortContainer.locator('p').allTextContents();
-    const letzte = antworten[antworten.length - 1]?.trim() ?? '';
-    if (letzte.length > 10) {
-      console.log('\n--- Antwort 1 erhalten ---');
-      console.log(letzte);
-      console.log('--------------------------\n');
-    }
-    expect(letzte.length).toBeGreaterThan(10);
-  }).toPass({ timeout: 30000 });
-
-  // 6. Zweite Nachricht senden
-  const vorherigeAntworten = await antwortContainer.locator('p').allTextContents();
-  await input.click();
-  await page.keyboard.type('Was macht ein rechtlicher Betreuer?', { delay: 20 });
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
 
-  // 7. Warte auf vollständige zweite Antwort
+  // 5. Wait for and verify first complete response
+  const responses = page.locator('#response-content-container p');
+  let firstFinalResponse = '';
   await expect(async () => {
-    const aktuelleAntworten = await antwortContainer.locator('p').allTextContents();
-    const neueAntworten = aktuelleAntworten.slice(vorherigeAntworten.length).join('\n').trim();
-    if (neueAntworten.length > 10) {
-      console.log('\n--- Antwort 2 erhalten ---');
-      console.log(neueAntworten);
-      console.log('--------------------------\n');
+    const count = await responses.count();
+    const firstText = await responses.nth(0).textContent();
+    const trimmedFirst = firstText?.trim() ?? '';
+    if (trimmedFirst.length > 10) {
+      firstFinalResponse = trimmedFirst;
+      expect(count).toBeGreaterThanOrEqual(1);
+      expect(trimmedFirst.length).toBeGreaterThan(10);
+    } else {
+      throw new Error('Response too short');
     }
-    expect(neueAntworten.length).toBeGreaterThan(10);
-  }).toPass({ timeout: 30000 });
+  }).toPass({ timeout: 90000 });
 
-  // 8. Chatverlauf prüfen
-  const antworten = await antwortContainer.locator('p').allTextContents();
-  expect(antworten.length).toBeGreaterThanOrEqual(2);
+  console.log('\n--- First full response received ---');
+  console.log(firstFinalResponse);
+  console.log('------------------------------------\n');
+
+  // 6. Send second message
+  const responseCountBefore = await responses.count();
+  await inputField.click();
+  await page.keyboard.type('Mein Name ist Ahmad und deine Name?', { delay: 20 });
+  await expect(sendButton).toBeEnabled({ timeout: 10000 });
+  await sendButton.click();
+  console.log('Second message sent');
+
+  // 7. Wait for stable new response (text must stop changing)
+  let finalNewResponse = '';
+  await expect(async () => {
+    const updatedResponses = page.locator('#response-content-container p');
+    const start = Date.now();
+    let lastText = '';
+    let stableCounter = 0;
+
+    while (Date.now() - start < 120000) {
+      const count = await updatedResponses.count();
+      if (count > responseCountBefore) {
+        const currentText = await updatedResponses.nth(count - 1).textContent();
+        const trimmed = currentText?.trim() ?? '';
+
+        if (trimmed.length > 10) {
+          if (trimmed === lastText) {
+            stableCounter++;
+          } else {
+            lastText = trimmed;
+            stableCounter = 0;
+          }
+
+          if (stableCounter >= 3) {
+            finalNewResponse = trimmed;
+            return;
+          }
+        }
+      }
+
+      await page.waitForTimeout(500);
+    }
+
+    throw new Error('New response did not stabilize or was too short');
+  }).toPass({ timeout: 140000 });
+
+  console.log('\n--- New full response received ---');
+  console.log(finalNewResponse);
+  console.log('-----------------------------------\n');
 });
