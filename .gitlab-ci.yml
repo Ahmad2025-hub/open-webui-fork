@@ -26,19 +26,17 @@ test:
   image: python:3.11
   stage: test
   script:
-    # Install dependencies before running tests
     - pip install --upgrade pip
     - pip install pytest
-    - pytest test/test_files/image_gen/test_sample.py --junitxml=report.xml  # Only run test_sample.py and export result to XML
-
+    - pytest test/test_files/image_gen/test_sample.py --junitxml=report.xml
   artifacts:
     when: always
     reports:
-      junit: report.xml  # Makes test results visible in GitLab UI
+      junit: report.xml
     paths:
-      - report.xml  # Save the test result file for inspection
+      - report.xml
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Trigger job only for merge requests
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
 deploy_job:
   stage: deploy
@@ -70,7 +68,3 @@ e2e_tests:
   when: manual
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"'
-
-
-
-
