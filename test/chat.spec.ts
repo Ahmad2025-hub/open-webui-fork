@@ -4,7 +4,8 @@ test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
   test.setTimeout(180000); // Total test duration: max. 3 minutes
 
   // 1. Open the app
-  await page.goto('http://localhost:5173');
+  const serverUrl = process.env.SERVER_IP || 'http://localhost:5173';
+  await page.goto(serverUrl);
 
   // 2. Perform login
   await page.fill('input[type="email"]', 'mamo@gmail.com');
