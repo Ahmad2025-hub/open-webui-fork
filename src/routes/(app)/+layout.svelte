@@ -337,22 +337,20 @@
 				<!-- Footer with version info -->
 				<footer
 				style="
-					width: 100vw;
+				        width: 30%;
 					position: fixed;
-					left: 0;
+					right: 0;
 					bottom: 0;
-					background: white;
 					color: #888;
-					text-align: center;
-					font-size: 0.95em;
-					padding: 0.6rem 0;
-					z-index: 50;
-					border-top: 1px solid #eee;
-				"
+					text-align: right;
+					font-size: 0.6em;
+					padding: 0.05rem 1rem;
+					z-index: 25;
+					"
 				>
-				Version von HauKI-Chat: {HAUKICHAT_VERSION}
+				HauKI-Version: {HAUKICHAT_VERSION}
 				&nbsp;|&nbsp;
-				Version der Benutzeroberfläche: {WEBUI_VERSION}
+				UI-Version: {WEBUI_VERSION}
 				</footer>
 			{:else}
 				<div class="w-full flex-1 h-full flex items-center justify-center">
