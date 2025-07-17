@@ -62,8 +62,6 @@ deploy_job:
 e2e_tests:
   stage: e2e
   image: mcr.microsoft.com/playwright:v1.53.0
-  variables:
-    SERVER_IP: $SERVER_IP
   script:
     - npm ci
     - npx playwright install
