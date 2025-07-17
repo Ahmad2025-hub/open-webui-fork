@@ -64,7 +64,8 @@ e2e_tests:
   image: mcr.microsoft.com/playwright:v1.53.0
   script:
     - npm ci
-    - echo "npm ci erfolgreich"
+    - npx playwright install
+    - echo "playwright installiert"
   when: manual
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"'
