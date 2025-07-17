@@ -44,32 +44,42 @@ test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
   await sendButton.click();
   console.log('Second message sent');
 
-  // 7. Wait for new response (new <p> element)
+  // 7. Wait for stable new response (final, complete version)
   await expect(async () => {
     const updatedResponses = page.locator('#response-content-container p');
-    let newResponse = '';
-    let found = false;
+    let lastText = '';
+    let stableCount = 0;
+    let finalResponse = '';
     const start = Date.now();
 
     while (Date.now() - start < 120000) { // max. 2 minutes
       const count = await updatedResponses.count();
       if (count > responseCountBefore) {
-        newResponse = (await updatedResponses.nth(count - 1).textContent())?.trim() ?? '';
-        if (newResponse.length > 10) {
-          found = true;
-          break;
+        const currentText = (await updatedResponses.nth(count - 1).textContent())?.trim() ?? '';
+        if (currentText.length > 10) {
+          if (currentText === lastText) {
+            stableCount++;
+          } else {
+            lastText = currentText;
+            stableCount = 0;
+          }
+
+          if (stableCount >= 3) {
+            finalResponse = currentText;
+            break;
+          }
         }
       }
       await page.waitForTimeout(500);
     }
 
-    if (!found) {
+    if (finalResponse.length <= 10) {
       await page.screenshot({ path: 'response-missing.png', fullPage: true });
-      throw new Error('New response did not appear or was too short');
+      throw new Error('New response did not appear or was too short or unstable');
     }
 
     console.log('\n--- New response received ---');
-    console.log(newResponse);
+    console.log(finalResponse);
     console.log('-----------------------------\n');
   }).toPass({ timeout: 140000 });
 });
