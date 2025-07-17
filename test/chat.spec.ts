@@ -1,4 +1,4 @@
-import { test, expect, Page, Locator } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
 test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
   test.setTimeout(180000); // Total test duration: max. 3 minutes
@@ -23,18 +23,25 @@ test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
   await expect(sendButton).toBeEnabled({ timeout: 10000 });
   await sendButton.click();
 
-  // 5. Check first response
+  // 5. Wait for and verify first complete response
   const responses = page.locator('#response-content-container p');
+  let firstFinalResponse = '';
   await expect(async () => {
     const count = await responses.count();
     const firstText = await responses.nth(0).textContent();
     const trimmedFirst = firstText?.trim() ?? '';
-    console.log('\n--- First response received ---');
-    console.log(trimmedFirst);
-    console.log('-------------------------------\n');
-    expect(count).toBeGreaterThanOrEqual(1);
-    expect(trimmedFirst.length).toBeGreaterThan(10);
+    if (trimmedFirst.length > 10) {
+      firstFinalResponse = trimmedFirst;
+      expect(count).toBeGreaterThanOrEqual(1);
+      expect(trimmedFirst.length).toBeGreaterThan(10);
+    } else {
+      throw new Error('Response too short');
+    }
   }).toPass({ timeout: 90000 });
+
+  console.log('\n--- First full response received ---');
+  console.log(firstFinalResponse);
+  console.log('------------------------------------\n');
 
   // 6. Send second message
   const responseCountBefore = await responses.count();
@@ -44,42 +51,42 @@ test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
   await sendButton.click();
   console.log('Second message sent');
 
-  // 7. Wait for stable new response (final, complete version)
+  // 7. Wait for stable new response (text must stop changing)
+  let finalNewResponse = '';
   await expect(async () => {
     const updatedResponses = page.locator('#response-content-container p');
-    let lastText = '';
-    let stableCount = 0;
-    let finalResponse = '';
     const start = Date.now();
+    let lastText = '';
+    let stableCounter = 0;
 
-    while (Date.now() - start < 120000) { // max. 2 minutes
+    while (Date.now() - start < 120000) {
       const count = await updatedResponses.count();
       if (count > responseCountBefore) {
-        const currentText = (await updatedResponses.nth(count - 1).textContent())?.trim() ?? '';
-        if (currentText.length > 10) {
-          if (currentText === lastText) {
-            stableCount++;
+        const currentText = await updatedResponses.nth(count - 1).textContent();
+        const trimmed = currentText?.trim() ?? '';
+
+        if (trimmed.length > 10) {
+          if (trimmed === lastText) {
+            stableCounter++;
           } else {
-            lastText = currentText;
-            stableCount = 0;
+            lastText = trimmed;
+            stableCounter = 0;
           }
 
-          if (stableCount >= 3) {
-            finalResponse = currentText;
-            break;
+          if (stableCounter >= 3) {
+            finalNewResponse = trimmed;
+            return;
           }
         }
       }
+
       await page.waitForTimeout(500);
     }
 
-    if (finalResponse.length <= 10) {
-      await page.screenshot({ path: 'response-missing.png', fullPage: true });
-      throw new Error('New response did not appear or was too short or unstable');
-    }
-
-    console.log('\n--- New response received ---');
-    console.log(finalResponse);
-    console.log('-----------------------------\n');
+    throw new Error('New response did not stabilize or was too short');
   }).toPass({ timeout: 140000 });
+
+  console.log('\n--- New full response received ---');
+  console.log(finalNewResponse);
+  console.log('-----------------------------------\n');
 });
