@@ -61,9 +61,14 @@ deploy_job:
 
 e2e_tests:
   stage: e2e
-  image: node:18
+  image: mcr.microsoft.com/playwright:v1.53.0
   script:
-    - echo "Hello from E2E"
+    - npm ci
+    - npx playwright install
+    - echo "Target server: $SERVER_IP"
+    - npx playwright test
   when: manual
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"'
+  variables:
+    SERVER_IP: "IP_HIER_EINTRAGEN_ODER_BEIM_START_SETZEN"
