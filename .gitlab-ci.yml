@@ -65,7 +65,8 @@ e2e_tests:
   script:
     - npm ci
     - npx playwright install
-    - echo "playwright installiert"
+    - echo "Target server: $SERVER_IP"
+    - npx playwright test
   when: manual
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"'
