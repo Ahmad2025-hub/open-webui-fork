@@ -6,7 +6,7 @@ services:
       - ollama:/root/.ollama
     tty: true
     restart: unless-stopped
-
+    
   open-webui:
     build:
       context: .
