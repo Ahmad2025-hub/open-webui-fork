@@ -8,8 +8,8 @@ test('Chat function step-by-step test', async ({ page }: { page: Page }) => {
   await page.goto(serverUrl);
 
   // 2. Perform login
-  await page.fill('input[type="email"]', 'mamo@gmail.com');
-  await page.fill('input[type="password"]', 'test@Ad');
+  await page.fill('input[type="email"]', 'OPENWEBUI_USER');
+  await page.fill('input[type="password"]', 'OPENWEBUI_PASSWORD');
   await page.click('button[type="submit"]');
 
   // 3. Wait for the chat input field to become visible
