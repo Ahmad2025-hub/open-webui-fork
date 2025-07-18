@@ -45,11 +45,11 @@ export default defineConfig({
 		strictPort: true,
 		cors: true,
 		hmr: {
-			port: 5173,   
+			port: 5173,
 			clientPort: 3000,
 			host: 'localhost'
 		},
-		// fallback value for proxy 
+		// fallback value for proxy
 		proxy: {
 			'/api': {
 				target: 'http://backend-dev:8080',
