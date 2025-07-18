@@ -73,6 +73,5 @@ e2e_tests:
     - npx playwright install
     - echo "Target server $SERVER_IP"
     - npx playwright test test/chat.spec.ts
-  when: manual
   rules:
-    - when: always
+    - when: manual
