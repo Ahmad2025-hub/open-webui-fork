@@ -4,8 +4,14 @@ stages:
   - test
   - deploy
 
+# Reusable rule: Nur bei Merge Requests
+.default_merge_request:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
 .base_pre-commit:
   stage: lint
+  extends: .default_merge_request
   interruptible: true
   image:
     name: python:3.11
@@ -24,6 +30,7 @@ pre-commit_end-of-file-fixer:
 
 test:
   image: python:3.11
+  extends: .default_merge_request
   stage: test
   script:
     # Install dependencies before running tests
@@ -37,8 +44,6 @@ test:
       junit: report.xml  # Makes test results visible in GitLab UI
     paths:
       - report.xml  # Save the test result file for inspection
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Trigger job only for merge requests
 
 deploy_job:
   stage: deploy
@@ -61,6 +66,7 @@ deploy_job:
 
 e2e_tests:
   stage: e2e
+  extends: .default_merge_request
   image: mcr.microsoft.com/playwright:v1.53.0
   before_script:
     - echo "$SERVER_IP"
@@ -68,5 +74,3 @@ e2e_tests:
     - npm ci
     - npx playwright install
     - npx playwright test test/example.spec.ts
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"  # Trigger job only for merge requests
