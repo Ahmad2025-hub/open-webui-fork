@@ -19,7 +19,7 @@
 	import { getBanners } from '$lib/apis/configs';
 	import { getUserSettings } from '$lib/apis/users';
 
-	import { WEBUI_VERSION } from '$lib/constants';
+	import { HAUKICHAT_VERSION,WEBUI_VERSION } from '$lib/constants';
 	import { compareVersion } from '$lib/utils';
 
 	import {
@@ -333,6 +333,25 @@
 
 			{#if loaded}
 				<slot />
+
+				<!-- Footer with version info -->
+				<footer
+				style="
+				        width: 30%;
+					position: fixed;
+					right: 0;
+					bottom: 0;
+					color: #888;
+					text-align: right;
+					font-size: 0.6em;
+					padding: 0.05rem 1rem;
+					z-index: 25;
+					"
+				>
+				HauKI-Version: {HAUKICHAT_VERSION}
+				&nbsp;|&nbsp;
+				UI-Version: {WEBUI_VERSION}
+				</footer>
 			{:else}
 				<div class="w-full flex-1 h-full flex items-center justify-center">
 					<Spinner />
