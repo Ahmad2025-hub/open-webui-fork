@@ -14,8 +14,9 @@ remove:
 
 start:
 	$(DOCKER_COMPOSE) start
-startAndBuild: 
+startAndBuild:
 	$(DOCKER_COMPOSE) up -d --build
+	@./redirect_logs.sh main &
 
 stop:
 	$(DOCKER_COMPOSE) stop
@@ -32,7 +33,9 @@ update:
 	$(DOCKER_COMPOSE) start
 
 startAndBuildDev:
-	${DOCKER_COMPOSE} up --build frontend-dev backend-dev ollama   
-	
+	${DOCKER_COMPOSE} up --build frontend-dev backend-dev ollama
+	@./redirect_logs.sh dev &
+
 devUp:
 	${DOCKER_COMPOSE} up frontend-dev backend-dev ollama -d
+	@./redirect_logs.sh dev &

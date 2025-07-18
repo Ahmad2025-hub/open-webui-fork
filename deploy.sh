@@ -37,7 +37,7 @@ fi
 for i in {1..30}; do
     status=$($dockerbin inspect --format="{{.State.Health.Status}}" "$OPENWEBUI_CONTAINER" 2>/dev/null || echo "none")
     echo "Healthcheck-Status: $status"
-    
+
     if [ "$status" = "healthy" ]; then
         echo "Backend ist healthy"
         break
@@ -59,6 +59,9 @@ if [ "$status" != "healthy" ]; then
 fi
 
 echo "Deployment erfolgreich"
+
+echo "Starte Logging-Skript..."
+./redirect_logs.sh main &
 
 echo "Lösche nicht verwendete Container/Images..."
 $dockerbin container prune -f || true
