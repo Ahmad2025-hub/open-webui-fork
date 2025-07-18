@@ -62,11 +62,11 @@ deploy_job:
 e2e_tests:
   stage: e2e
   image: mcr.microsoft.com/playwright:v1.53.0
+  before_script:
+    - echo "$SERVER_IP"
   script:
     - npm ci
     - npx playwright install
-    - echo "Target server $SERVER_IP"
-    - npx playwright test test/chat.spec.ts
-  when: manual
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" || $CI_PIPELINE_SOURCE == "web"'
+    - npx playwright test test/example.spec.ts
+  only:
+    - merge_requests
