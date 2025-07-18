@@ -63,8 +63,9 @@ e2e_tests:
   stage: e2e
   image: mcr.microsoft.com/playwright:v1.53.0
   before_script:
-    - echo "$SERVER_IP"
+    - echo "${SERVER_IP}"
   script:
+    - echo "${SERVER_IP}"
     - npm ci
     - npx playwright install
     - npx playwright test test/example.spec.ts
